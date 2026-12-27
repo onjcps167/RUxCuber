@@ -1,0 +1,11 @@
+{
+  "name": "RUxCuber",
+  "short_name": "RU",
+  "description": "An independent speedcubing community platform.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#08090b",
+  "theme_color": "#090a0c",
+  "icons": [{"src":"/icons/ru.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
