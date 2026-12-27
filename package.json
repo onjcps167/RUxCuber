@@ -17,5 +17,5 @@
     "lucide-react": "latest",
     "cubing": "^0.65.1"
   },
-  "devDependencies": {}
+  "devDependencies": {"latest"}
 }
