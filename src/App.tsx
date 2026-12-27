@@ -406,4 +406,137 @@ function VSPage() {
 
 function TournamentPage() {
   return <div className="ru-page">
-    <div className="ru-heading"><div><div className="eyebrow"><Trophy size={14} /> RU / COMMUNITY</div><h1>Tournament</h1><p className="ru-muted">Ten real cubers · Double elimination</p></div><span className="rank-pill">PREVIEW ONLY</span></div>
+    <div className="ru-heading">
+      <div>
+        <div className="eyebrow"><Trophy size={14} /> RU / COMMUNITY</div>
+        <h1>Tournament</h1>
+        <p className="ru-muted">Ten real cubers · Double elimination</p>
+      </div>
+      <span className="rank-pill">PREVIEW ONLY</span>
+    </div>
+
+    <section className="ru-panel">
+      <div className="ru-heading">
+        <strong>TOURNAMENT VENUE</strong>
+        <span className="ru-muted">0 / 10 players</span>
+      </div>
+      <p className="ru-muted">Waiting for real players. No fake participants.</p>
+      <div className="ru-grid">
+        {Array.from({ length: 10 }, (_, i) => (
+          <div className="ru-slot" key={i}>
+            <Users size={18} />
+            <div><b>PLAYER SLOT {i + 1}</b><div className="ru-muted">Waiting to join</div></div>
+          </div>
+        ))}
+      </div>
+      <div className="ru-actions" style={{ marginTop: 16 }}>
+        <button className="ru-btn" disabled><Plus size={15} /> CREATE ROOM</button>
+        <button className="ru-btn secondary" disabled>ENTER ROOM</button>
+      </div>
+      <p className="ru-warning">Room creation and joining will be enabled after the tournament backend is implemented.</p>
+    </section>
+
+    <section className="ru-panel">
+      <strong>DOUBLE-ELIMINATION BRACKET</strong>
+      <div className="ru-bracket" style={{ marginTop: 14 }}>
+        <section><h3>WINNERS BRACKET</h3><p className="ru-muted">Matches appear when the room is full.</p></section>
+        <section><h3>LOSERS BRACKET</h3><p className="ru-muted">Waiting for tournament participants.</p></section>
+        <section><h3>GRAND FINAL</h3><p className="ru-muted">Champion match not yet available.</p></section>
+      </div>
+    </section>
+  </div>
+}
+
+function MethodPage() {
+  const [active, setActive] = useState('Cross')
+
+  return <div className="ru-page">
+    <div className="ru-heading">
+      <div>
+        <div className="eyebrow"><BookOpen size={14} /> RU / LEARNING</div>
+        <h1>Method</h1>
+        <p className="ru-muted">Explore speedcubing methods and cases.</p>
+      </div>
+      <span className="rank-pill">LEARNING PREVIEW</span>
+    </div>
+
+    <section className="ru-panel">
+      <div className="ru-tabs">
+        {methodTabs.map(tab => (
+          <button
+            key={tab}
+            className={active === tab ? 'ru-tab active' : 'ru-tab'}
+            onClick={() => setActive(tab)}
+          >
+            {tab}
+          </button>
+        ))}
+      </div>
+      <div style={{ padding: '22px 4px' }}>
+        <h2 style={{ color: '#f5d061' }}>{active}</h2>
+        <p className="ru-muted">
+          {active === 'Cross' && 'Learn to build the cross efficiently on the bottom layer.'}
+          {active === 'F2L' && 'Learn to pair corner and edge pieces and insert them into their slots.'}
+          {active === 'OLL' && 'Orientation of the last layer: 57 cases planned.'}
+          {active === 'PLL' && 'Permutation of the last layer: 21 cases planned.'}
+          {active === 'CMLL' && 'Corners of the last layer: 42 cases planned.'}
+          {active === 'LSE' && 'Learn the last six edges steps and sequences.'}
+          {active === 'ZBLL' && 'Explore the planned ZBLL case groups and algorithms.'}
+        </p>
+        <div className="ru-warning">
+          Algorithm library, interactive cube views, and algorithm verification are not implemented yet. This is a navigation preview, not a complete algorithm trainer.
+        </div>
+      </div>
+    </section>
+  </div>
+}
+
+function SettingPage({ lite, setLite }: {
+  lite: boolean
+  setLite: (value: boolean) => void
+}) {
+  return <div className="ru-page">
+    <div className="ru-heading">
+      <div>
+        <div className="eyebrow"><Settings size={14} /> RU / PREFERENCES</div>
+        <h1>Settings</h1>
+        <p className="ru-muted">Personalize your RUxCuber experience.</p>
+      </div>
+    </div>
+
+    <section className="ru-panel">
+      <div className="ru-setting">
+        <div><strong>Profile</strong><div className="ru-muted">Account settings will be available in Phase 2.</div></div>
+        <User size={19} />
+      </div>
+      <div className="ru-setting">
+        <div><strong>Lite Animation</strong><div className="ru-muted">Reduce visual effects and animation.</div></div>
+        <input
+          className="ru-switch"
+          type="checkbox"
+          checked={lite}
+          onChange={e => setLite(e.target.checked)}
+        />
+      </div>
+      <div className="ru-setting">
+        <div><strong>Timer & Cube</strong><div className="ru-muted">Additional timer and smart-cube options are planned.</div></div>
+        <Timer size={19} />
+      </div>
+      <div className="ru-setting">
+        <div><strong>Appearance</strong><div className="ru-muted">Temporary Royal Gold theme.</div></div>
+        <Sun size={19} />
+      </div>
+      <div className="ru-setting">
+        <div><strong>Battery Saver</strong><div className="ru-muted">Use Lite Animation to reduce visual effects.</div></div>
+        <Battery size={19} />
+      </div>
+      <div className="ru-setting">
+        <div><strong>About RUxCuber</strong><div className="ru-muted">An independent speedcubing platform by Oniru Petniehnic.</div></div>
+        <Crown size={19} />
+      </div>
+      <div className="ru-warning" style={{ marginTop: 16 }}>
+        Sign-in, account management, privacy controls, and help reporting are not connected yet.
+      </div>
+    </section>
+  </div>
+}
