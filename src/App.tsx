@@ -406,4 +406,4 @@ function VSPage() {
 
 function TournamentPage() {
   return <div className="ru-page">
-    <div className="ru-heading"><div><div className="eyebrow"><Trophy size={14} /> RU / COMMUNITY</div><h1>Tournament</h1><p className="ru-muted">Ten real cubers · Double elimination</p></div><span className="rank-pill">PREVIEW ONLY</span></
+    <div className="ru-heading"><div><div className="eyebrow"><Trophy size={14} /> RU / COMMUNITY</div><h1>Tournament</h1><p className="ru-muted">Ten real cubers · Double elimination</p></div><span className="rank-pill">PREVIEW ONLY</span></div>
