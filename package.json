@@ -15,7 +15,7 @@
     "react": "latest",
     "react-dom": "latest",
     "lucide-react": "latest",
-    "cubing": "^0.65.1"
+    "cubing": "latest"
   },
-  "devDependencies": {"latest"}
+  "devDependencies": {}
 }
