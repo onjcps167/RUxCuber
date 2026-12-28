@@ -254,7 +254,8 @@ function HomePage({ onSelect, onInstall }: {
           </div>
         </div>
       </section>
-
+        )
+      }
 
 function TimerPage() {
   const [scramble, setScramble] = useState('Preparing scramble…')
