@@ -174,7 +174,136 @@ function ActionCard({ icon: Icon, title, sub, tag, onClick }: {
   </button>
 }
 
+function HomePage({ onSelect, onInstall }: {
+  onSelect: (page: Page) => void
+  onInstall: () => void
+}) {
+  return (
+    <div className="home">
+      <section className="hero">
+        <div>
+          <div className="eyebrow">
+            <Crown size={14} /> THE RU COMMUNITY
+          </div>
 
+          <h1>
+            SPEEDCUBING,
+            <br />
+            <em>TOGETHER.</em>
+          </h1>
+
+          <p className="hero-sub">
+            Welcome to RUxCuber. Practice your solves,
+            improve your skills, and connect with real cubers.
+          </p>
+
+          <div className="hero-cta">
+            <button
+              className="primary-button"
+              onClick={() => onSelect('Timer')}
+            >
+              <Timer size={16} /> START SOLVING
+            </button>
+
+            <button
+              className="secondary-button"
+              onClick={onInstall}
+            >
+              <Zap size={16} /> INSTALL RU
+            </button>
+          </div>
+
+          <div className="trust-line">
+            <ShieldCheck size={14} />
+            REAL PEOPLE. REAL SOLVES.
+          </div>
+        </div>
+
+        <div className="cube-stage">
+          <div className="orbit orbit-one" />
+          <div className="orbit orbit-two" />
+
+          <div className="gold-cube">
+            <div className="cube-face front">
+              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+            </div>
+            <div className="cube-face side">
+              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+            </div>
+            <div className="cube-face top">
+              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+            </div>
+          </div>
+
+          <div className="cube-caption">
+            <span>RU</span> SPEEDCUBING
+          </div>
+        </div>
+      </section>
+
+      <section className="profile-panel">
+        <div className="avatar">
+          <User size={23} />
+        </div>
+
+        <div className="profile-info">
+          <strong>Welcome, Cuber!</strong>
+          <span className="profile-meta">
+            Sign in will be available in Phase 2.
+          </span>
+        </div>
+
+        <span className="rank-pill">UNRATED</span>
+      </section>
+
+      <section className="action-grid">
+        <ActionCard
+          icon={Timer}
+          title="TIMER CXT"
+          sub="Practice your solves"
+          tag="PRACTICE"
+          onClick={() => onSelect('Timer')}
+        />
+
+        <ActionCard
+          icon={Trophy}
+          title="TOURNAMENT"
+          sub="Compete with real cubers"
+          tag="COMMUNITY"
+          onClick={() => onSelect('Tournament')}
+        />
+
+        <ActionCard
+          icon={Settings}
+          title="SETTING"
+          sub="Manage your preferences"
+          tag="PERSONAL"
+          onClick={() => onSelect('Setting')}
+        />
+      </section>
+
+      <section className="community-strip">
+        <div className="strip-icon">
+          <BookOpen size={22} />
+        </div>
+
+        <div>
+          <strong>LEARN AND IMPROVE</strong>
+          <p>Explore CFOP, Roux and other solving methods.</p>
+        </div>
+
+        <button onClick={() => onSelect('Method')}>
+          METHOD <ChevronRight size={15} />
+        </button>
+      </section>
+
+      <div className="sponsor-placeholder">
+        <span>RU COMMUNITY SUPPORTERS</span>
+        <span>Sponsor showcase will appear here when available.</span>
+      </div>
+    </div>
+  )
+}
 function TimerPage() {
   const [scramble, setScramble] = useState('Generating scramble…')
   const [scrambleReady, setScrambleReady] = useState(false)
