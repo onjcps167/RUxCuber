@@ -1,17 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+
 import {
   Crown, Timer, Trophy, Settings, BookOpen, Swords, Home, Share2,
   Menu, X, Sparkles, Users, ShieldCheck, ChevronRight, Zap,
   RefreshCw, Clock3, User, Medal, Camera, Mic, Sun, Battery,
   RotateCcw, Plus, AlertTriangle
 } from 'lucide-react'
-import { randomScrambleForEvent } from 'cubing/scramble'
 
 import { createTimerSession, getElapsedMs } from './rutimer/rutimer_engine'
 import { ScrambleQueue } from './rutimer/rutimer_queue'
 import { generateScramble } from './rutimer/rutimer_scramble'
 import { saveSolves, loadSolves } from './rutimer/rutimer_storage'
-import { getBest, getAverage } from './rutimer/rutimer_stats'
+import {
+  getBest, getAverage, getSolveCount, getDNFCount
+} from './rutimer/rutimer_stats'
 
 type Page = 'Home' | 'Timer' | 'VS' | 'Tournament' | 'Method' | 'Setting'
 
