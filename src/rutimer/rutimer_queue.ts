@@ -1,4 +1,4 @@
-export type ScrambleGenerator = () => Promise<string>
+import type { ScrambleGenerator } from './rutimer_queue'
 
 export class ScrambleQueue {
   private nextScramble: string | null = null
@@ -10,22 +10,22 @@ export class ScrambleQueue {
     this.generating = true
 
     try {
-      const scramble = await generator()
+      const result = await generator()
 
-      if (scramble.trim()) {
-        this.nextScramble = scramble
+      if (result.trim()) {
+        this.nextScramble = result
       }
     } catch (error) {
-      console.error('RU scramble preparation failed:', error)
+      console.error('RU Timer queue error:', error)
     } finally {
       this.generating = false
     }
   }
 
   take(): string | null {
-    const scramble = this.nextScramble
+    const result = this.nextScramble
     this.nextScramble = null
-    return scramble
+    return result
   }
 
   isReady(): boolean {
@@ -40,3 +40,5 @@ export class ScrambleQueue {
     this.nextScramble = null
   }
 }
+
+export type ScrambleGenerator = () => Promise<string>
