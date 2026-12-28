@@ -2,24 +2,30 @@ export type ScrambleGenerator = () => Promise<string>
 
 export class ScrambleQueue {
   private nextScramble: string | null = null
-  private generating = false
+  private preparing: Promise<void> | null = null
 
   async prepare(generator: ScrambleGenerator): Promise<void> {
-    if (this.nextScramble || this.generating) return
+    if (this.nextScramble) return
 
-    this.generating = true
-
-    try {
-      const result = await generator()
-
-      if (result.trim()) {
-        this.nextScramble = result
-      }
-    } catch (error) {
-      console.error('RU Timer queue error:', error)
-    } finally {
-      this.generating = false
+    if (this.preparing) {
+      return this.preparing
     }
+
+    this.preparing = (async () => {
+      try {
+        const result = await generator()
+
+        if (result.trim()) {
+          this.nextScramble = result.trim()
+        }
+      } catch (error) {
+        console.error('RU Timer queue error:', error)
+      } finally {
+        this.preparing = null
+      }
+    })()
+
+    return this.preparing
   }
 
   take(): string | null {
@@ -33,7 +39,7 @@ export class ScrambleQueue {
   }
 
   isGenerating(): boolean {
-    return this.generating
+    return this.preparing !== null
   }
 
   clear(): void {
