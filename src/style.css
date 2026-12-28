@@ -7,3 +7,25 @@
 @keyframes cuberotate{from{transform:rotateX(-25deg) rotateY(-35deg)}to{transform:rotateX(335deg) rotateY(685deg)}}@keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(7vw,-4vh,0)}}@keyframes shimmer{0%,100%{opacity:.7;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}html[data-lite="true"] *,html[data-lite="true"] *:before,html[data-lite="true"] *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 @media (prefers-reduced-motion: reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:720px){.topbar{height:65px;padding:0 17px}.top-actions{gap:13px}.top-actions .follow-label,.top-actions a{display:none}.menu-button{display:grid}.main-content{padding:18px 14px 35px}.hero{grid-template-columns:1fr;min-height:0;padding:29px 23px 12px}.hero h1{font-size:58px}.cube-stage{height:205px}.gold-cube{transform:scale(.78) rotateX(-25deg) rotateY(-35deg)}.action-grid{grid-template-columns:1fr;gap:10px}.action-card{min-height:115px}.profile-panel{padding:13px;gap:10px}.profile-meta{max-width:200px;line-height:1.4}.rank-pill{font-size:8px;padding:6px 8px}.community-strip{align-items:flex-start;flex-wrap:wrap}.community-strip button{margin-left:33px}footer{flex-direction:column;padding:16px 18px}footer>div{justify-content:space-between}.sponsor-placeholder{flex-direction:column}.coming-panel{padding:15px 5px}.back-link{margin-bottom:45px}}@media(max-width:390px){.hero h1{font-size:51px}.profile-meta{font-size:10px}.avatar{width:40px;height:40px}}
+.home-actions .home-action-card {
+  background: linear-gradient(145deg, #1b1b1b, #090a0c) !important;
+  color: #f5d061 !important;
+  border: 1px solid #d4af37 !important;
+  border-radius: 14px;
+}
+
+.home-actions .home-action-card strong {
+  color: #f5d061 !important;
+}
+
+.home-actions .home-action-card span {
+  color: #c5c5c5 !important;
+}
+
+.home-actions .home-action-card svg {
+  color: #d4af37 !important;
+}
+
+.home-actions .home-action-card:active {
+  background: #242016 !important;
+}
