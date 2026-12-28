@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
+import { randomScrambleForEvent } from 'cubing/scramble'
   Crown, Timer, Trophy, Settings, BookOpen, Swords, Home, Share2,
   Menu, X, Sparkles, Users, ShieldCheck, ChevronRight, Zap,
   RefreshCw, Clock3, User, Medal, Camera, Mic, Sun, Battery,
