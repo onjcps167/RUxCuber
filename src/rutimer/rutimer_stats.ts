@@ -1,29 +1,40 @@
-export type SolveResult = {
-  id: string
-  timeMs: number
-  penalty: 'none' | '+2' | 'DNF'
+export type Solve = {
+  id: number
+  time: number | null
+  penalty: '+2' | 'DNF' | null
+  scramble: string
 }
 
-export function getOfficialTime(solve: SolveResult): number | null {
-  if (solve.penalty === 'DNF') return null
+export function getOfficialTime(solve: Solve): number | null {
+  if (solve.penalty === 'DNF' || solve.time === null) {
+    return null
+  }
 
-  return solve.timeMs + (solve.penalty === '+2' ? 2000 : 0)
+  return solve.time + (solve.penalty === '+2' ? 2000 : 0)
 }
 
-export function getBest(solves: SolveResult[]): number | null {
-  const valid = solves
+export function getBest(solves: Solve[]): number | null {
+  const validTimes = solves
     .map(getOfficialTime)
     .filter((time): time is number => time !== null)
 
-  return valid.length ? Math.min(...valid) : null
+  return validTimes.length > 0 ? Math.min(...validTimes) : null
 }
 
-export function getAverage(solves: SolveResult[]): number | null {
-  const valid = solves
+export function getAverage(solves: Solve[]): number | null {
+  const validTimes = solves
     .map(getOfficialTime)
     .filter((time): time is number => time !== null)
 
-  if (!valid.length) return null
+  if (validTimes.length === 0) return null
 
-  return valid.reduce((sum, time) => sum + time, 0) / valid.length
+  return validTimes.reduce((total, time) => total + time, 0) / validTimes.length
+}
+
+export function getSolveCount(solves: Solve[]): number {
+  return solves.length
+}
+
+export function getDNFCount(solves: Solve[]): number {
+  return solves.filter(solve => solve.penalty === 'DNF').length
 }
