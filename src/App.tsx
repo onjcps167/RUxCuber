@@ -253,66 +253,425 @@ function HomePage({ onSelect, onInstall }: {
         </div>
       </section>
 
-      <section className="profile-panel">
-        <div className="avatar">
-          <User size={23} />
+function TimerPage() {
+  const [scramble, setScramble] = useState('Preparing scramble…')
+  const [scrambleReady, setScrambleReady] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [armed, setArmed] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
+  const [solves, setSolves] = useState<Solve[]>(() => loadSolves())
+
+  const queueRef = useRef(new ScrambleQueue())
+  const sessionRef = useRef<ReturnType<typeof createTimerSession> | null>(null)
+  const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const armedRef = useRef(false)
+  const runningRef = useRef(false)
+  const scrambleRef = useRef('')
+
+  const nextScramble = useCallback(async () => {
+    setScrambleReady(false)
+    setScramble('Preparing scramble…')
+
+    try {
+      await queueRef.current.prepare(generateScramble)
+
+      const next = queueRef.current.take()
+
+      if (!next) {
+        scrambleRef.current = ''
+        setScramble('Scramble unavailable — timer still works')
+        return
+      }
+
+      scrambleRef.current = next
+      setScramble(next)
+      setScrambleReady(true)
+
+      // Prepare the following scramble in advance.
+      void queueRef.current.prepare(generateScramble)
+    } catch (error) {
+      console.error('SCRAMBLE ERROR:', error)
+      scrambleRef.current = ''
+      setScramble(
+        `Scramble error: ${error instanceof Error ? error.message : String(error)}`
+      )
+    }
+  }, [])
+
+  useEffect(() => {
+    void nextScramble()
+  }, [nextScramble])
+
+  useEffect(() => {
+    saveSolves(solves)
+  }, [solves])
+
+  useEffect(() => {
+    if (!running || !sessionRef.current) return
+
+    const tick = window.setInterval(() => {
+      if (sessionRef.current) {
+        setElapsed(getElapsedMs(sessionRef.current, performance.now()))
+      }
+    }, 10)
+
+    return () => window.clearInterval(tick)
+  }, [running])
+
+  const start = () => {
+    if (runningRef.current) return
+
+    sessionRef.current = createTimerSession(performance.now())
+    setElapsed(0)
+    runningRef.current = true
+    setRunning(true)
+    armedRef.current = false
+    setArmed(false)
+
+    // Make sure another scramble is being prepared during the solve.
+    void queueRef.current.prepare(generateScramble)
+  }
+
+  const stop = () => {
+    if (!runningRef.current || !sessionRef.current) return
+
+    const finalTime = getElapsedMs(
+      sessionRef.current,
+      performance.now()
+    )
+
+    const completedScramble = scrambleRef.current
+
+    setElapsed(finalTime)
+    runningRef.current = false
+    setRunning(false)
+    sessionRef.current = null
+
+    setSolves(old => [
+      {
+        id: Date.now(),
+        time: finalTime,
+        penalty: null,
+        scramble: completedScramble
+      },
+      ...old
+    ])
+
+    // Take the already-prepared scramble immediately when available.
+    void nextScramble()
+  }
+
+  const holdStart = () => {
+    if (runningRef.current || holdRef.current) return
+
+    holdRef.current = setTimeout(() => {
+      armedRef.current = true
+      setArmed(true)
+    }, 500)
+  }
+
+  const holdEnd = () => {
+    if (holdRef.current) {
+      clearTimeout(holdRef.current)
+      holdRef.current = null
+    }
+
+    if (runningRef.current) {
+      stop()
+    } else if (armedRef.current) {
+      start()
+    }
+  }
+
+  const cancelHold = () => {
+    if (holdRef.current) {
+      clearTimeout(holdRef.current)
+      holdRef.current = null
+    }
+
+    armedRef.current = false
+    setArmed(false)
+  }
+
+  const retrySolve = (solve: Solve) => {
+    if (runningRef.current) return
+
+    cancelHold()
+    scrambleRef.current = solve.scramble
+    setScramble(solve.scramble)
+    setScrambleReady(true)
+    setElapsed(0)
+  }
+
+  const deleteSolve = (id: number) => {
+    if (runningRef.current) return
+
+    const confirmed = window.confirm(
+      'Delete this solve record? This cannot be undone.'
+    )
+
+    if (!confirmed) return
+
+    setSolves(old => old.filter(s => s.id !== id))
+  }
+
+  useEffect(() => {
+    const keyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return
+      e.preventDefault()
+
+      if (runningRef.current) {
+        stop()
+      } else {
+        holdStart()
+      }
+    }
+
+    const keyUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space') return
+      e.preventDefault()
+
+      if (!runningRef.current) holdEnd()
+    }
+
+    window.addEventListener('keydown', keyDown)
+    window.addEventListener('keyup', keyUp)
+
+    return () => {
+      window.removeEventListener('keydown', keyDown)
+      window.removeEventListener('keyup', keyUp)
+    }
+  })
+
+  useEffect(() => {
+    return () => {
+      if (holdRef.current) clearTimeout(holdRef.current)
+    }
+  }, [])
+
+  const addPenalty = (p: '+2' | 'DNF') => {
+    setSolves(old =>
+      old.map((s, i) => i === 0 ? { ...s, penalty: p } : s)
+    )
+  }
+
+  const formatTime = (ms: number) => {
+    const total = Math.max(0, ms)
+    const seconds = Math.floor(total / 1000)
+    const centiseconds = Math.floor((total % 1000) / 10)
+    const minutes = Math.floor(seconds / 60)
+
+    return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
+  }
+
+  if (running) {
+    return (
+      <div
+        onPointerUp={e => {
+          e.preventDefault()
+          stop()
+        }}
+        onContextMenu={e => e.preventDefault()}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          width: '100%',
+          height: '100%',
+          background: '#000',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          touchAction: 'none',
+          userSelect: 'none'
+        }}
+      >
+        <img
+          src="/solving.png"
+          alt=""
+          draggable={false}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+            pointerEvents: 'none'
+          }}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="ru-page">
+      <div className="ru-heading">
+        <div>
+          <div className="eyebrow"><Timer size={14} /> RU / CXT</div>
+          <h1>Solo Timer</h1>
+          <p className="ru-muted">Hold to arm · Release to start · Tap to stop</p>
+        </div>
+        <span className="rank-pill">PRACTICE MODE</span>
+      </div>
+
+      <section className="ru-panel">
+        <div className="ru-muted" style={{ textAlign: 'center' }}>
+          3×3 RANDOM-STATE SCRAMBLE
         </div>
 
-        <div className="profile-info">
-          <strong>Welcome, Cuber!</strong>
-          <span className="profile-meta">
-            Sign in will be available in Phase 2.
+        <div className="ru-scramble">{scramble}</div>
+
+        <div className="ru-actions">
+          <button
+            className="ru-btn secondary"
+            onClick={() => void nextScramble()}
+            disabled={running}
+          >
+            <RefreshCw size={15} /> NEW SCRAMBLE
+          </button>
+        </div>
+      </section>
+
+      <section className="ru-panel" style={{ textAlign: 'center' }}>
+        <div className="ru-muted">SOLVE TIME</div>
+
+        <div className={armed ? 'ru-timer ready' : 'ru-timer'}>
+          {formatTime(elapsed)}
+        </div>
+
+        <button
+          className="ru-hold"
+          onPointerDown={e => {
+            e.preventDefault()
+            e.currentTarget.setPointerCapture(e.pointerId)
+            holdStart()
+          }}
+          onPointerUp={e => {
+            e.preventDefault()
+            holdEnd()
+          }}
+          onPointerLeave={() => {
+            if (!runningRef.current) cancelHold()
+          }}
+          onPointerCancel={() => {
+            if (!runningRef.current) cancelHold()
+          }}
+          onContextMenu={e => e.preventDefault()}
+          style={{ touchAction: 'none' }}
+        >
+          <Clock3 size={23} />
+          {armed ? 'RELEASE TO START' : 'HOLD TO ARM'}
+        </button>
+
+        <div className="ru-actions">
+          <button
+            className="ru-btn secondary"
+            onClick={() => addPenalty('+2')}
+            disabled={!solves.length}
+          >
+            +2 PENALTY
+          </button>
+
+          <button
+            className="ru-btn secondary"
+            onClick={() => addPenalty('DNF')}
+            disabled={!solves.length}
+          >
+            DNF
+          </button>
+
+          <button
+            className="ru-btn secondary"
+            onClick={() => setElapsed(0)}
+          >
+            <RotateCcw size={14} /> RESET DISPLAY
+          </button>
+        </div>
+      </section>
+
+      <section className="ru-panel">
+        <div className="ru-heading">
+          <strong><Clock3 size={16} /> Solve History</strong>
+          <span className="ru-muted">{getSolveCount(solves)} solves</span>
+        </div>
+
+        <div className="ru-actions">
+          <span className="ru-muted">
+            Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}
+          </span>
+          <span className="ru-muted">
+            Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}
+          </span>
+          <span className="ru-muted">
+            DNF: {getDNFCount(solves)}
           </span>
         </div>
 
-        <span className="rank-pill">UNRATED</span>
+        {solves.length === 0 ? (
+          <p className="ru-muted">
+            No solves yet. Complete your first practice solve.
+          </p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="ru-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Penalty</th>
+                  <th>Scramble</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {solves.map((s, i) => (
+                  <tr key={s.id}>
+                    <td>{solves.length - i}</td>
+                    <td>
+                      {s.penalty === 'DNF'
+                        ? 'DNF'
+                        : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
+                    </td>
+                    <td>{s.penalty || '—'}</td>
+                    <td style={{
+                      maxWidth: 190,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {s.scramble}
+                    </td>
+                    <td>
+                      <div className="ru-actions">
+                        <button
+                          className="ru-btn secondary"
+                          onClick={() => retrySolve(s)}
+                          disabled={running}
+                        >
+                          RETRY
+                        </button>
+
+                        <button
+                          className="ru-btn secondary"
+                          onClick={() => deleteSolve(s.id)}
+                          disabled={running}
+                        >
+                          DELETE
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <p className="ru-warning">
+          Practice-only local history. Solves are not uploaded, ranked, or used
+          in matches. Bluetooth smart-cube support is not enabled in this version.
+        </p>
       </section>
-
-      <section className="action-grid">
-        <ActionCard
-          icon={Timer}
-          title="TIMER CXT"
-          sub="Practice your solves"
-          tag="PRACTICE"
-          onClick={() => onSelect('Timer')}
-        />
-
-        <ActionCard
-          icon={Trophy}
-          title="TOURNAMENT"
-          sub="Compete with real cubers"
-          tag="COMMUNITY"
-          onClick={() => onSelect('Tournament')}
-        />
-
-        <ActionCard
-          icon={Settings}
-          title="SETTING"
-          sub="Manage your preferences"
-          tag="PERSONAL"
-          onClick={() => onSelect('Setting')}
-        />
-      </section>
-
-      <section className="community-strip">
-        <div className="strip-icon">
-          <BookOpen size={22} />
-        </div>
-
-        <div>
-          <strong>LEARN AND IMPROVE</strong>
-          <p>Explore CFOP, Roux and other solving methods.</p>
-        </div>
-
-        <button onClick={() => onSelect('Method')}>
-          METHOD <ChevronRight size={15} />
-        </button>
-      </section>
-
-      <div className="sponsor-placeholder">
-        <span>RU COMMUNITY SUPPORTERS</span>
-        <span>Sponsor showcase will appear here when available.</span>
-      </div>
     </div>
   )
 }
