@@ -1,4 +1,4 @@
-import type { ScrambleGenerator } from './rutimer_queue'
+export type ScrambleGenerator = () => Promise<string>
 
 export class ScrambleQueue {
   private nextScramble: string | null = null
@@ -40,5 +40,3 @@ export class ScrambleQueue {
     this.nextScramble = null
   }
 }
-
-export type ScrambleGenerator = () => Promise<string>
