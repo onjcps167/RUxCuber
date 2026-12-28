@@ -387,7 +387,6 @@ function TimerPage() {
 
   const holdStart = () => {
     if (runningRef.current || holdRef.current) return
-    if (!scrambleReadyRef.current) return
 
     holdRef.current = setTimeout(() => {
       armedRef.current = true
