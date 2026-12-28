@@ -8,7 +8,13 @@ import {
 import { randomScrambleForEvent } from 'cubing/scramble'
 
 type Page = 'Home' | 'Timer' | 'VS' | 'Tournament' | 'Method' | 'Setting'
-type Solve = { id: number; time: number | null; penalty: '+2' | 'DNF' | null; scramble: string }
+
+type Solve = {
+  id: number
+  time: number | null
+  penalty: '+2' | 'DNF' | null
+  scramble: string
+}
 
 const pages: { name: Page; icon: typeof Home }[] = [
   { name: 'Home', icon: Home },
