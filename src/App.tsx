@@ -332,7 +332,8 @@ function TimerPage() {
       setScramble(next)
       scrambleReadyRef.current = true
       setScrambleReady(true)
-    } catch {
+    } catch (error) {
+  console.error('SCRAMBLE ERROR:', error)
       scrambleRef.current = ''
       setScramble('Scramble unavailable. Check your internet connection and reload.')
     }
