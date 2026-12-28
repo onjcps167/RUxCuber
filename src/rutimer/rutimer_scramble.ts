@@ -3,23 +3,14 @@ import { randomScrambleForEvent } from 'cubing/scramble'
 export type ScrambleEvent = '333'
 
 export async function generateScramble(
-  event: ScrambleEvent = '333',
+  event: ScrambleEvent = '333'
 ): Promise<string> {
-  try {
-    const scramble = await randomScrambleForEvent(event)
-    const result = scramble.toString().trim()
+  const result = await randomScrambleForEvent(event)
+  const scramble = result.toString().trim()
 
-    if (!result) {
-      throw new Error('Generated scramble is empty')
-    }
-
-    return result
-  } catch (error) {
-    console.error('RU Timer scramble error:', error)
-    throw error
+  if (!scramble) {
+    throw new Error('Scramble generation returned an empty result')
   }
-}
 
-export async function generateNextScramble(): Promise<string> {
-  return generateScramble('333')
+  return scramble
 }
