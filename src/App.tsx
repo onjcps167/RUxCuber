@@ -353,14 +353,14 @@ function TimerPage() {
   }, [running])
 
   const start = () => {
-    if (!scrambleReadyRef.current || runningRef.current) return
+  if (runningRef.current) return
 
-    startRef.current = performance.now()
-    setElapsed(0)
-    runningRef.current = true
-    setRunning(true)
-    armedRef.current = false
-    setArmed(false)
+  startRef.current = performance.now()
+  setElapsed(0)
+  runningRef.current = true
+  setRunning(true)
+  armedRef.current = false
+  setArmed(false)
   }
 
   const stop = () => {
