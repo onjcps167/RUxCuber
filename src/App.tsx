@@ -330,61 +330,402 @@ function TimerPage() {
 
   const formatTime = (ms: number) => {
     const total = Math.max(0, ms)
+
+function TimerPage() {
+  const [scramble, setScramble] = useState('Generating scramble…')
+  const [scrambleReady, setScrambleReady] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [armed, setArmed] = useState(false)
+  const [elapsed, setElapsed] = useState(0)
+  const [solves, setSolves] = useState<Solve[]>([])
+
+  const startRef = useRef(0)
+  const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const armedRef = useRef(false)
+  const runningRef = useRef(false)
+  const scrambleReadyRef = useRef(false)
+  const scrambleRef = useRef('')
+
+  const nextScramble = useCallback(async () => {
+    scrambleReadyRef.current = false
+    setScrambleReady(false)
+    setScramble('Generating scramble…')
+
+    try {
+      const result = await randomScrambleForEvent('333')
+      const next = result.toString()
+
+      scrambleRef.current = next
+      setScramble(next)
+      scrambleReadyRef.current = true
+      setScrambleReady(true)
+    } catch {
+      scrambleRef.current = ''
+      setScramble('Scramble unavailable. Check your internet connection and reload.')
+    }
+  }, [])
+
+  useEffect(() => {
+    void nextScramble()
+  }, [nextScramble])
+
+  useEffect(() => {
+    if (!running) return
+
+    const tick = window.setInterval(() => {
+      setElapsed(performance.now() - startRef.current)
+    }, 10)
+
+    return () => window.clearInterval(tick)
+  }, [running])
+
+  const start = () => {
+    if (!scrambleReadyRef.current || runningRef.current) return
+
+    startRef.current = performance.now()
+    setElapsed(0)
+    runningRef.current = true
+    setRunning(true)
+    armedRef.current = false
+    setArmed(false)
+  }
+
+  const stop = () => {
+    if (!runningRef.current) return
+
+    const finalTime = performance.now() - startRef.current
+
+    setElapsed(finalTime)
+    runningRef.current = false
+    setRunning(false)
+
+    setSolves(old => [
+      {
+        id: Date.now(),
+        time: finalTime,
+        penalty: null,
+        scramble: scrambleRef.current
+      },
+      ...old
+    ])
+
+    void nextScramble()
+  }
+
+  const holdStart = () => {
+    if (runningRef.current || holdRef.current) return
+    if (!scrambleReadyRef.current) return
+
+    holdRef.current = setTimeout(() => {
+      armedRef.current = true
+      setArmed(true)
+    }, 500)
+  }
+
+  const holdEnd = () => {
+    if (holdRef.current) {
+      clearTimeout(holdRef.current)
+      holdRef.current = null
+    }
+
+    if (runningRef.current) {
+      stop()
+    } else if (armedRef.current) {
+      start()
+    }
+  }
+
+  const cancelHold = () => {
+    if (holdRef.current) {
+      clearTimeout(holdRef.current)
+      holdRef.current = null
+    }
+
+    armedRef.current = false
+    setArmed(false)
+  }
+
+  const retrySolve = (solve: Solve) => {
+    if (runningRef.current) return
+
+    cancelHold()
+    scrambleRef.current = solve.scramble
+    setScramble(solve.scramble)
+    scrambleReadyRef.current = true
+    setScrambleReady(true)
+    setElapsed(0)
+  }
+
+  const deleteSolve = (id: number) => {
+    if (runningRef.current) return
+
+    const confirmed = window.confirm(
+      'Delete this solve record? This cannot be undone.'
+    )
+
+    if (!confirmed) return
+
+    setSolves(old => old.filter(s => s.id !== id))
+  }
+
+  useEffect(() => {
+    const keyDown = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat) return
+      e.preventDefault()
+
+      if (runningRef.current) {
+        stop()
+      } else {
+        holdStart()
+      }
+    }
+
+    const keyUp = (e: KeyboardEvent) => {
+      if (e.code !== 'Space') return
+      e.preventDefault()
+
+      if (!runningRef.current) holdEnd()
+    }
+
+    window.addEventListener('keydown', keyDown)
+    window.addEventListener('keyup', keyUp)
+
+    return () => {
+      window.removeEventListener('keydown', keyDown)
+      window.removeEventListener('keyup', keyUp)
+    }
+  })
+
+  useEffect(() => {
+    return () => {
+      if (holdRef.current) clearTimeout(holdRef.current)
+    }
+  }, [])
+
+  const addPenalty = (p: '+2' | 'DNF') => {
+    setSolves(old =>
+      old.map((s, i) => i === 0 ? { ...s, penalty: p } : s)
+    )
+  }
+
+  const formatTime = (ms: number) => {
+    const total = Math.max(0, ms)
     const seconds = Math.floor(total / 1000)
     const centiseconds = Math.floor((total % 1000) / 10)
     const minutes = Math.floor(seconds / 60)
+
     return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
   }
 
-  const display = running ? elapsed : elapsed
-  const shown = solves.length ? solves : []
-
-  return <div className="ru-page">
-    <div className="ru-heading">
-      <div><div className="eyebrow"><Timer size={14} /> RU / CXT</div><h1>Solo Timer</h1><p className="ru-muted">Hold to arm · Release to start · Tap to stop</p></div>
-      <span className="rank-pill">PRACTICE MODE</span>
-    </div>
-
-    <section className="ru-panel">
-      <div className="ru-muted" style={{ textAlign: 'center' }}>3×3 RANDOM-STATE SCRAMBLE</div>
-      <div className="ru-scramble">{scramble}</div>
-      <div className="ru-actions"><button className="ru-btn secondary" onClick={() => void nextScramble()}><RefreshCw size={15} /> NEW SCRAMBLE</button></div>
-    </section>
-
-    <section className="ru-panel" style={{ textAlign: 'center' }}>
-      <div className="ru-muted">SOLVE TIME</div>
-      <div className={armed ? 'ru-timer ready' : 'ru-timer'}>{formatTime(display)}</div>
-      <button
-        className="ru-hold"
-        onPointerDown={holdStart}
-        onPointerUp={holdEnd}
-        onPointerLeave={cancelHold}
-        onPointerCancel={cancelHold}
+  if (running) {
+    return (
+      <div
+        onPointerUp={e => {
+          e.preventDefault()
+          stop()
+        }}
         onContextMenu={e => e.preventDefault()}
+        style={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 9999,
+          width: '100%',
+          height: '100%',
+          background: '#000',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          touchAction: 'none',
+          userSelect: 'none'
+        }}
       >
-        <Clock3 size={23} />
-        {running ? 'TAP TO STOP' : armed ? 'RELEASE TO START' : 'HOLD TO ARM'}
-        <small style={{ fontWeight: 500, opacity: .7 }}>Spacebar supported on keyboard</small>
-      </button>
-      <div className="ru-actions">
-        <button className="ru-btn secondary" onClick={() => addPenalty('+2')} disabled={!shown.length}>+2 PENALTY</button>
-        <button className="ru-btn secondary" onClick={() => addPenalty('DNF')} disabled={!shown.length}>DNF</button>
-        <button className="ru-btn secondary" onClick={() => { setElapsed(0); setPenalty(null) }}><RotateCcw size={14} /> RESET DISPLAY</button>
+        <img
+          src="/solving.png"
+          alt=""
+          draggable={false}
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'contain',
+            display: 'block',
+            pointerEvents: 'none'
+          }}
+        />
       </div>
-    </section>
+    )
+  }
 
-    <section className="ru-panel">
-      <div className="ru-heading"><strong><Clock3 size={16} /> Solve History</strong><span className="ru-muted">{solves.length} solves</span></div>
-      {solves.length === 0 ? <p className="ru-muted">No solves yet. Complete your first practice solve.</p> :
-        <div style={{ overflowX: 'auto' }}>
-          <table className="ru-table"><thead><tr><th>#</th><th>Time</th><th>Penalty</th><th>Scramble</th></tr></thead>
-            <tbody>{solves.map((s, i) => <tr key={s.id}><td>{solves.length - i}</td><td>{s.penalty === 'DNF' ? 'DNF' : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}</td><td>{s.penalty || '—'}</td><td style={{ maxWidth: 190, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.scramble}</td></tr>)}</tbody>
-          </table>
-        </div>}
-      <p className="ru-warning">Practice-only local history. Solves are not uploaded, ranked, or used in matches. Bluetooth smart-cube support is not enabled in this version.</p>
-    </section>
-  </div>
+  return (
+    <div className="ru-page">
+      <div className="ru-heading">
+        <div>
+          <div className="eyebrow"><Timer size={14} /> RU / CXT</div>
+          <h1>Solo Timer</h1>
+          <p className="ru-muted">Hold to arm · Release to start · Tap to stop</p>
+        </div>
+        <span className="rank-pill">PRACTICE MODE</span>
+      </div>
+
+      <section className="ru-panel">
+        <div className="ru-muted" style={{ textAlign: 'center' }}>
+          3×3 RANDOM-STATE SCRAMBLE
+        </div>
+
+        <div className="ru-scramble">{scramble}</div>
+
+        <div className="ru-actions">
+          <button
+            className="ru-btn secondary"
+            onClick={() => void nextScramble()}
+            disabled={!scrambleReady || running}
+          >
+            <RefreshCw size={15} /> NEW SCRAMBLE
+          </button>
+        </div>
+      </section>
+
+      <section className="ru-panel" style={{ textAlign: 'center' }}>
+        <div className="ru-muted">SOLVE TIME</div>
+
+        <div className={armed ? 'ru-timer ready' : 'ru-timer'}>
+          {formatTime(elapsed)}
+        </div>
+
+        <button
+          className="ru-hold"
+          disabled={!scrambleReady}
+          onPointerDown={e => {
+            e.preventDefault()
+            e.currentTarget.setPointerCapture(e.pointerId)
+            holdStart()
+          }}
+          onPointerUp={e => {
+            e.preventDefault()
+            holdEnd()
+          }}
+          onPointerLeave={() => {
+            if (!runningRef.current) cancelHold()
+          }}
+          onPointerCancel={() => {
+            if (!runningRef.current) cancelHold()
+          }}
+          onContextMenu={e => e.preventDefault()}
+          style={{ touchAction: 'none' }}
+        >
+          <Clock3 size={23} />
+          {!scrambleReady
+            ? 'WAIT FOR SCRAMBLE'
+            : armed
+              ? 'RELEASE TO START'
+              : 'HOLD TO ARM'}
+        </button>
+
+        <div className="ru-actions">
+          <button
+            className="ru-btn secondary"
+            onClick={() => addPenalty('+2')}
+            disabled={!solves.length}
+          >
+            +2 PENALTY
+          </button>
+
+          <button
+            className="ru-btn secondary"
+            onClick={() => addPenalty('DNF')}
+            disabled={!solves.length}
+          >
+            DNF
+          </button>
+
+          <button
+            className="ru-btn secondary"
+            onClick={() => setElapsed(0)}
+          >
+            <RotateCcw size={14} /> RESET DISPLAY
+          </button>
+        </div>
+      </section>
+
+      <section className="ru-panel">
+        <div className="ru-heading">
+          <strong><Clock3 size={16} /> Solve History</strong>
+          <span className="ru-muted">{solves.length} solves</span>
+        </div>
+
+        {solves.length === 0 ? (
+          <p className="ru-muted">
+            No solves yet. Complete your first practice solve.
+          </p>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="ru-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Penalty</th>
+                  <th>Scramble</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {solves.map((s, i) => (
+                  <tr key={s.id}>
+                    <td>{solves.length - i}</td>
+
+                    <td>
+                      {s.penalty === 'DNF'
+                        ? 'DNF'
+                        : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
+                    </td>
+
+                    <td>{s.penalty || '—'}</td>
+
+                    <td style={{
+                      maxWidth: 190,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap'
+                    }}>
+                      {s.scramble}
+                    </td>
+
+                    <td>
+                      <div className="ru-actions">
+                        <button
+                          className="ru-btn secondary"
+                          onClick={() => retrySolve(s)}
+                          disabled={running}
+                        >
+                          RETRY
+                        </button>
+
+                        <button
+                          className="ru-btn secondary"
+                          onClick={() => deleteSolve(s.id)}
+                          disabled={running}
+                        >
+                          DELETE
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <p className="ru-warning">
+          Practice-only local history. Solves are not uploaded, ranked, or used
+          in matches. Bluetooth smart-cube support is not enabled in this version.
+        </p>
+      </section>
+    </div>
+  )
 }
+
 
 function VSPage() {
   return <div className="ru-page">
