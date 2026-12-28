@@ -164,51 +164,6 @@ export default function App() {
   )
 }
 
-function HomePage({ onSelect, onInstall }: { onSelect: (p: Page) => void; onInstall: () => void }) {
-  return <div className="home">
-    <section className="hero">
-      <div className="hero-copy">
-        <div className="eyebrow"><Sparkles size={14} /> TEMPORARY ROYAL GOLD EDITION</div>
-        <h1>Speedcubing.<br /><em>Without limits.</em></h1>
-        <p className="hero-sub">Train your method. Chase your best. Meet the community.</p>
-        <div className="hero-cta">
-          <button className="primary-button" onClick={() => onSelect('Timer')}><Timer size={18} /> OPEN TIMER</button>
-          <button className="secondary-button" onClick={onInstall}>ADD TO DEVICE <ChevronRight size={16} /></button>
-        </div>
-        <div className="trust-line"><ShieldCheck size={15} /> REAL PEOPLE. REAL SOLVES. ONE COMMUNITY.</div>
-      </div>
-      <div className="cube-stage">
-        <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-        <div className="gold-cube">
-          <div className="cube-face front">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
-          <div className="cube-face side">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
-          <div className="cube-face top">{Array.from({ length: 9 }, (_, i) => <i key={i} />)}</div>
-        </div>
-        <div className="cube-caption"><span>RU</span> / MAKE YOUR MOVE</div>
-      </div>
-    </section>
-
-    <section className="profile-panel">
-      <div className="avatar"><Users size={24} /></div>
-      <div className="profile-info"><span className="muted-label">YOUR CUBER PROFILE</span><strong>Welcome, Cuber</strong><span className="profile-meta">Guest mode · Sign in feature coming in Phase 2</span></div>
-      <div className="rank-pill">UNRATED</div>
-    </section>
-
-    <section className="action-grid">
-      <ActionCard icon={Timer} title="TIMER" sub="Practice your next PB" tag="CXT" onClick={() => onSelect('Timer')} />
-      <ActionCard icon={Trophy} title="TOURNAMENT" sub="Compete with real cubers" tag="10 PLAYER" onClick={() => onSelect('Tournament')} />
-      <ActionCard icon={Settings} title="SETTING" sub="Tune your RU experience" tag="PERSONALIZE" onClick={() => onSelect('Setting')} />
-    </section>
-
-    <section className="community-strip">
-      <div className="strip-icon"><Zap size={20} /></div>
-      <div><strong>Built for the cubing community.</strong><p>Independent. Competitive. Community-powered.</p></div>
-      <button onClick={() => onSelect('VS')}>EXPLORE VS <ChevronRight size={16} /></button>
-    </section>
-    <div className="sponsor-placeholder"><span className="muted-label">COMMUNITY SUPPORT</span><span>Sponsor showcase appears when the founder adds sponsors.</span></div>
-  </div>
-}
-
 function ActionCard({ icon: Icon, title, sub, tag, onClick }: {
   icon: typeof Timer; title: string; sub: string; tag: string; onClick: () => void
 }) {
