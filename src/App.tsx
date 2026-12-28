@@ -174,68 +174,6 @@ function ActionCard({ icon: Icon, title, sub, tag, onClick }: {
   </button>
 }
 
-function TimerPage() {
-  const [scramble, setScramble] = useState('Generating scramble…')
-  const [running, setRunning] = useState(false)
-  const [armed, setArmed] = useState(false)
-  const [elapsed, setElapsed] = useState(0)
-  const [solves, setSolves] = useState<Solve[]>([])
-  const [penalty, setPenalty] = useState<'+2' | 'DNF' | null>(null)
-  const startRef = useRef(0)
-  const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const armedRef = useRef(false)
-  const runningRef = useRef(false)
-  const elapsedRef = useRef(0)
-
-  const nextScramble = useCallback(async () => {
-    try {
-      const result = await randomScrambleForEvent('333')
-      setScramble(result.toString())
-    } catch {
-      setScramble('Scramble unavailable. Check your internet connection and reload.')
-    }
-  }, [])
-
-  useEffect(() => { void nextScramble() }, [nextScramble])
-
-  useEffect(() => {
-    if (!running) return
-    const tick = window.setInterval(() => {
-      const value = performance.now() - startRef.current
-      elapsedRef.current = value
-      setElapsed(value)
-    }, 10)
-    return () => window.clearInterval(tick)
-  }, [running])
-
-  const start = () => {
-    startRef.current = performance.now()
-    elapsedRef.current = 0
-    setElapsed(0)
-    setPenalty(null)
-    runningRef.current = true
-    setRunning(true)
-    setArmed(false)
-    armedRef.current = false
-  }
-
-  const stop = () => {
-    const finalTime = performance.now() - startRef.current
-    elapsedRef.current = finalTime
-    setElapsed(finalTime)
-    runningRef.current = false
-    setRunning(false)
-    setSolves(old => [{ id: Date.now(), time: finalTime, penalty: null, scramble }, ...old])
-    void nextScramble()
-  }
-
-  const holdStart = () => {
-    if (runningRef.current || holdRef.current) return
-    holdRef.current = setTimeout(() => {
-      armedRef.current = true
-      setArmed(true)
-    }, 500)
-
 
 function TimerPage() {
   const [scramble, setScramble] = useState('Generating scramble…')
