@@ -188,15 +188,57 @@ function ActionCard({ icon: Icon, title, sub, tag, onClick }: {
   </button>
 }
 
-function HomePage({ onSelect, onInstall }: {
+
+function HomePage({
+  onSelect,
+  onInstall,
+}: {
   onSelect: (page: Page) => void
   onInstall: () => void
 }) {
+  const [shareMessage, setShareMessage] = useState('')
+
+  const shareRU = async () => {
+    const url = window.location.origin
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'RUxCuber',
+          text: 'Join RUxCuber — Speedcubing, Together!',
+          url,
+        })
+      } else {
+        await navigator.clipboard.writeText(url)
+        setShareMessage('Link copied!')
+      }
+    } catch {
+      setShareMessage('Unable to share right now.')
+    }
+  }
+
   return (
-    <div className="home">
-      <section className="hero">
-        <div>
-          <div className="eyebrow">
+    <main className="home-page">
+      <header className="home-header">
+        <div className="ru-logo">
+          <Crown size={25} />
+          <span className="logo-ru">RU</span>
+          <span className="logo-x">x</span>
+          <span className="logo-cuber">Cuber</span>
+        </div>
+
+        <button
+          className="share-button"
+          onClick={shareRU}
+          aria-label="Share RUxCuber"
+        >
+          <Share2 size={18} />
+        </button>
+      </header>
+
+      <section className="home-hero">
+        <div className="hero-content">
+          <div className="community-label">
             <Crown size={14} /> THE RU COMMUNITY
           </div>
 
@@ -239,13 +281,21 @@ function HomePage({ onSelect, onInstall }: {
 
           <div className="gold-cube">
             <div className="cube-face front">
-              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+              {Array.from({ length: 9 }, (_, i) => (
+                <i key={i} />
+              ))}
             </div>
+
             <div className="cube-face side">
-              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+              {Array.from({ length: 9 }, (_, i) => (
+                <i key={i} />
+              ))}
             </div>
+
             <div className="cube-face top">
-              {Array.from({ length: 9 }, (_, i) => <i key={i} />)}
+              {Array.from({ length: 9 }, (_, i) => (
+                <i key={i} />
+              ))}
             </div>
           </div>
 
@@ -254,8 +304,76 @@ function HomePage({ onSelect, onInstall }: {
           </div>
         </div>
       </section>
-        )
-      }
+
+      <section className="home-actions">
+        <button
+          className="home-action-card"
+          onClick={() => onSelect('Timer')}
+        >
+          <Timer size={27} />
+          <strong>TIMER CXT</strong>
+          <span>Practice your solves</span>
+          <ChevronRight size={18} />
+        </button>
+
+        <button
+          className="home-action-card"
+          onClick={() => onSelect('Tournament')}
+        >
+          <Trophy size={27} />
+          <strong>TOURNAMENT</strong>
+          <span>Compete with real cubers</span>
+          <ChevronRight size={18} />
+        </button>
+
+        <button
+          className="home-action-card"
+          onClick={() => onSelect('Setting')}
+        >
+          <Settings size={27} />
+          <strong>SETTINGS</strong>
+          <span>Manage your RU experience</span>
+          <ChevronRight size={18} />
+        </button>
+      </section>
+
+      <section className="home-social">
+        <h2>JOIN THE COMMUNITY</h2>
+
+        <div className="social-buttons">
+          <a
+            href="https://tiktok.me/group/ZSp3www8P/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            TIKTOK
+          </a>
+
+          <a
+            href="https://discord.gg/FYWwjYD3pV"
+            target="_blank"
+            rel="noreferrer"
+          >
+            DISCORD
+          </a>
+
+          <button onClick={shareRU}>
+            <Share2 size={15} /> SHARE RU
+          </button>
+        </div>
+
+        {shareMessage && (
+          <p className="share-feedback">{shareMessage}</p>
+        )}
+      </section>
+
+      <footer className="home-footer">
+        <span>© RUxCuber</span>
+        <span>BUILT FOR CUBERS.</span>
+      </footer>
+    </main>
+  )
+}
 
 function TimerPage() {
   const [scramble, setScramble] = useState('Preparing scramble…')
