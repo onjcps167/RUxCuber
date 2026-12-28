@@ -235,57 +235,7 @@ function TimerPage() {
       armedRef.current = true
       setArmed(true)
     }, 500)
-  }
 
-  const holdEnd = () => {
-    if (holdRef.current) {
-      clearTimeout(holdRef.current)
-      holdRef.current = null
-    }
-    if (runningRef.current) {
-      stop()
-    } else if (armedRef.current) {
-      start()
-    }
-  }
-
-  const cancelHold = () => {
-    if (holdRef.current) clearTimeout(holdRef.current)
-    holdRef.current = null
-    armedRef.current = false
-    setArmed(false)
-  }
-
-  useEffect(() => {
-    const keyDown = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return
-      e.preventDefault()
-      if (runningRef.current) {
-        stop()
-      } else {
-        holdStart()
-      }
-    }
-    const keyUp = (e: KeyboardEvent) => {
-      if (e.code !== 'Space') return
-      e.preventDefault()
-      if (!runningRef.current) holdEnd()
-    }
-    window.addEventListener('keydown', keyDown)
-    window.addEventListener('keyup', keyUp)
-    return () => {
-      window.removeEventListener('keydown', keyDown)
-      window.removeEventListener('keyup', keyUp)
-    }
-  })
-
-  const addPenalty = (p: '+2' | 'DNF') => {
-    if (!solves.length) return
-    setSolves(old => old.map((s, i) => i === 0 ? { ...s, penalty: p } : s))
-  }
-
-  const formatTime = (ms: number) => {
-    const total = Math.max(0, ms)
 
 function TimerPage() {
   const [scramble, setScramble] = useState('Generating scramble…')
