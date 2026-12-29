@@ -421,6 +421,7 @@ function TimerPage() {
   const [elapsed, setElapsed] = useState(0)
   const [displayOverride, setDisplayOverride] = useState<string | null>(null)
   const [solves, setSolves] = useState<Solve[]>(() => loadSolves())
+  const [canDeleteLatest, setCanDeleteLatest] = useState(true)
 
   const queueRef = useRef(new ScrambleQueue())
   const sessionRef = useRef<ReturnType<typeof createTimerSession> | null>(null)
@@ -515,6 +516,9 @@ function TimerPage() {
       ...old,
     ])
 
+    // A new solve allows one deletion of the latest record.
+    setCanDeleteLatest(true)
+
     void nextScramble()
   }
 
@@ -607,6 +611,7 @@ function TimerPage() {
     )
   }
 
+  // X cancels a running attempt, or deletes only the latest record once.
   const deleteCurrentSolve = () => {
     cancelHold()
 
@@ -622,9 +627,10 @@ function TimerPage() {
       return
     }
 
-    if (solves.length > 0) {
-      setSolves(old => old.slice(1))
-    }
+    if (solves.length === 0 || !canDeleteLatest) return
+
+    setSolves(old => old.slice(1))
+    setCanDeleteLatest(false)
 
     setElapsed(0)
     setDisplayOverride(null)
@@ -691,8 +697,13 @@ function TimerPage() {
           <button
             className="cxt-gold-button"
             onClick={deleteCurrentSolve}
-            disabled={!running && solves.length === 0 && !armed && !holding}
-            aria-label="Delete or cancel current solve"
+            disabled={
+              !running &&
+              !armed &&
+              !holding &&
+              (solves.length === 0 || !canDeleteLatest)
+            }
+            aria-label="Delete latest solve or cancel current attempt"
           >
             X
           </button>
