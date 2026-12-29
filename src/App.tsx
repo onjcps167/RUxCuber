@@ -412,6 +412,7 @@ function HomePage({
   )
 }
 
+
 function TimerPage() {
   const [scramble, setScramble] = useState('Preparing scramble…')
   const [running, setRunning] = useState(false)
@@ -556,6 +557,25 @@ function TimerPage() {
     )
   }
 
+  const deleteCurrentSolve = () => {
+    cancelHold()
+
+    if (runningRef.current) {
+      runningRef.current = false
+      setRunning(false)
+      sessionRef.current = null
+      setElapsed(0)
+      void nextScramble()
+      return
+    }
+
+    if (solves.length > 0) {
+      setSolves(old => old.slice(1))
+    }
+
+    setElapsed(0)
+  }
+
   const formatTime = (ms: number) => {
     const total = Math.max(0, ms)
     const seconds = Math.floor(total / 1000)
@@ -612,44 +632,46 @@ function TimerPage() {
       />
 
       <div className="cxt-controls">
-  <div className="cxt-control-actions">
+        <div className="cxt-control-actions">
+          <button
+            className="cxt-gold-button"
+            onClick={deleteCurrentSolve}
+            disabled={!running && solves.length === 0 && !armed}
+            aria-label="Delete or cancel current solve"
+          >
+            X
+          </button>
 
-    <button
-      className="cxt-gold-button"
-      onClick={deleteCurrentSolve}
-      disabled={!running && solves.length === 0 && !armed}
-      aria-label="Delete or cancel current solve"
-    >
-      X
-    </button>
+          <button
+            className="cxt-gold-button cxt-retry-button"
+            onClick={retryCurrent}
+            disabled={running}
+            aria-label="Retry scramble"
+          >
+            ↻
+          </button>
 
-    <button
-      className="cxt-gold-button cxt-retry-button"
-      onClick={retryCurrent}
-      disabled={running}
-      aria-label="Retry scramble"
-    >
-      ↻
-    </button>
+          <button
+            className="cxt-gold-button"
+            onClick={() => addPenalty('+2')}
+            disabled={!solves.length || running}
+          >
+            +2
+          </button>
 
-    <button
-      className="cxt-gold-button"
-      onClick={() => addPenalty('+2')}
-      disabled={!solves.length || running}
-    >
-      +2
-    </button>
-
-    <button
-      className="cxt-gold-button"
-      onClick={() => addPenalty('DNF')}
-      disabled={!solves.length || running}
-    >
-      DNF
-    </button>
-  </div>
-</div>
+          <button
+            className="cxt-gold-button"
+            onClick={() => addPenalty('DNF')}
+            disabled={!solves.length || running}
+          >
+            DNF
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
+
 
 function VSPage() {
   return <div className="ru-page">
