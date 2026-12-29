@@ -1,7 +1,7 @@
 
 /* =========================================
-   RUxCuber CXT — Floating Gold UI
-   Mobile • Reference-Based • No Button Boxes
+   RUxCuber CXT — COMPACT FLOATING GOLD UI
+   Full CSS Replacement
 ========================================= */
 
 * {
@@ -21,6 +21,9 @@
 }
 
 .cxt-screen {
+  --cxt-top: 3%;
+  --cxt-stats-height: clamp(105px, 17vh, 155px);
+
   position: absolute;
   inset: 0;
   width: 100%;
@@ -52,7 +55,7 @@
 }
 
 /* =========================================
-   GOLD PANELS — NON-BUTTON ELEMENTS ONLY
+   GOLD DISPLAY PANELS
 ========================================= */
 
 .cxt-cube-preview,
@@ -70,19 +73,19 @@
 }
 
 /* =========================================
-   TOP ROW
+   TOP ROW — CUBE / SCRAMBLE / MO3
 ========================================= */
 
 .cxt-top-row {
   position: absolute;
   z-index: 3;
-  top: max(12%, env(safe-area-inset-top));
+  top: var(--cxt-top);
   left: 4%;
   width: 92%;
   display: grid;
   grid-template-columns: 19% minmax(0, 1fr) 19%;
   gap: 7px;
-  align-items: center;
+  align-items: start;
 }
 
 .cxt-cube-preview {
@@ -91,6 +94,7 @@
   place-items: center;
   border-radius: 12px;
   overflow: hidden;
+  margin: 0;
 }
 
 .cxt-mini-cube {
@@ -110,6 +114,7 @@
   min-height: 55px;
   max-height: 78px;
   padding: 6px 9px;
+  margin: 0;
   border-radius: 28px;
   display: grid;
   place-items: center;
@@ -121,8 +126,9 @@
 
 .cxt-stats-box {
   min-width: 0;
-  height: clamp(105px, 17vh, 155px);
+  height: var(--cxt-stats-height);
   padding: 6px 4px;
+  margin: 0;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -134,7 +140,7 @@
 
 /* =========================================
    FLOATING SIDE NAVIGATION
-   NO BACKGROUND • NO BORDER • NO BOX
+   NO BUTTON BOXES
 ========================================= */
 
 .cxt-side-nav {
@@ -145,7 +151,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -157,11 +163,12 @@
   width: clamp(43px, 11vw, 57px);
   height: clamp(43px, 11vw, 57px);
   padding: 0;
+  margin: 0;
   display: grid;
   place-items: center;
 
   color: #F5D061 !important;
-  font-size: clamp(27px, 7vw, 36px);
+  font-size: clamp(27px, 7vw, 36px) !important;
   font-weight: 900 !important;
   line-height: 1;
 
@@ -179,17 +186,18 @@
 }
 
 /* =========================================
-   DEVIATION / MEAN / BEST
+   DEVIATION — SEPARATE BOX BELOW MO3
 ========================================= */
 
 .cxt-deviation-box {
   position: absolute;
   z-index: 3;
+  top: calc(var(--cxt-top) + var(--cxt-stats-height) + 12px);
   right: 4%;
-  top: 30%;
-  width: 21%;
+  width: 19%;
   min-width: 0;
   padding: 8px 5px;
+  margin: 0;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -199,7 +207,7 @@
 }
 
 /* =========================================
-   FLOATING MAIN TIMER
+   FLOATING TIMER
 ========================================= */
 
 .cxt-timer-panel {
@@ -247,9 +255,8 @@
 }
 
 /* =========================================
-   FLOATING TIMER ACTION BUTTONS
-   RETRY • +2 • DNF
-   NO TEXTBOX • NO BACKGROUND • NO BORDER
+   FOUR COMPACT FLOATING ACTIONS
+   X / RETRY / +2 / DNF
 ========================================= */
 
 .cxt-controls {
@@ -271,14 +278,18 @@
 .cxt-control-actions {
   position: absolute;
   top: 61%;
-  left: 19%;
-  width: 62%;
-  display: flex;
-  justify-content: center;
+  left: 50%;
+  width: min(60%, 310px);
+  transform: translateX(-50%);
+
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
+  justify-items: center;
+  gap: 2px;
+
+  padding: 0 !important;
+  margin: 0 !important;
 
   background: transparent !important;
   border: none !important;
@@ -291,18 +302,17 @@
   appearance: none;
   -webkit-appearance: none;
 
-  flex: 1;
-  min-width: 0;
-  width: auto;
-  height: clamp(48px, 8vh, 66px);
-  padding: 0;
-  margin: 0;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
 
-  display: grid;
+  display: grid !important;
   place-items: center;
 
   color: #F5D061 !important;
-  font-size: clamp(18px, 4.5vw, 25px) !important;
+  font-size: clamp(17px, 4vw, 22px) !important;
   font-weight: 900 !important;
   line-height: 1;
 
@@ -320,7 +330,7 @@
 }
 
 .cxt-control-actions .cxt-retry-button {
-  font-size: clamp(32px, 8vw, 42px) !important;
+  font-size: 32px !important;
   font-weight: 900 !important;
 }
 
@@ -332,10 +342,6 @@
 .cxt-control-actions button:active,
 .cxt-side-nav button:active {
   transform: scale(0.92);
-}
-
-.cxt-control-actions button:nth-child(n+4) {
-  display: none !important;
 }
 
 /* =========================================
@@ -442,10 +448,15 @@
 }
 
 /* =========================================
-   SMALL MOBILE SCREENS
+   SMALL MOBILE
 ========================================= */
 
 @media (max-width: 380px) {
+  .cxt-screen {
+    --cxt-top: 3%;
+    --cxt-stats-height: 105px;
+  }
+
   .cxt-top-row {
     left: 3%;
     width: 94%;
@@ -463,12 +474,11 @@
   }
 
   .cxt-stats-box {
-    height: 105px;
     font-size: 9px;
   }
 
   .cxt-side-nav {
-    gap: 12px;
+    gap: 10px;
   }
 
   .cxt-side-nav button {
@@ -482,14 +492,17 @@
   }
 
   .cxt-control-actions {
-    left: 18%;
-    width: 64%;
-    gap: 8px;
+    width: min(68%, 280px);
+    gap: 1px;
   }
 
   .cxt-control-actions button {
-    height: 46px;
-    font-size: 18px !important;
+    height: 44px !important;
+    font-size: 17px !important;
+  }
+
+  .cxt-control-actions .cxt-retry-button {
+    font-size: 29px !important;
   }
 
   .cxt-player-card {
@@ -502,8 +515,12 @@
 ========================================= */
 
 @media (orientation: landscape) {
+  .cxt-screen {
+    --cxt-top: 5%;
+    --cxt-stats-height: 100px;
+  }
+
   .cxt-top-row {
-    top: 5%;
     left: 3%;
     width: 94%;
     grid-template-columns: 13% minmax(0, 1fr) 16%;
@@ -513,16 +530,12 @@
     height: 70px;
   }
 
-  .cxt-stats-box {
-    height: 100px;
-  }
-
   .cxt-side-nav {
     top: 28%;
   }
 
   .cxt-deviation-box {
-    top: 28%;
+    top: calc(var(--cxt-top) + var(--cxt-stats-height) + 12px);
   }
 
   .cxt-timer-panel {
@@ -536,8 +549,7 @@
 
   .cxt-control-actions {
     top: 61%;
-    left: 32%;
-    width: 36%;
+    width: min(36%, 310px);
   }
 
   .cxt-versus-row {
@@ -562,83 +574,5 @@
   .cxt-side-nav button {
     animation: none !important;
     transition: none !important;
-  }
-}
-/* =========================================
-   CXT TOP ALIGNMENT FIX
-========================================= */
-
-.cxt-screen {
-  --cxt-top-position: 3%;
-  --cxt-stats-height: clamp(105px, 17vh, 155px);
-}
-
-.cxt-top-row {
-  top: var(--cxt-top-position) !important;
-  align-items: start !important;
-}
-
-/* Cube and scramble start at same height */
-.cxt-cube-preview {
-  align-self: start !important;
-  margin-top: 0 !important;
-}
-
-.cxt-scramble {
-  align-self: start !important;
-  margin-top: 0 !important;
-}
-
-/* Mo3 / Ao stats aligned with cube and scramble */
-.cxt-stats-box {
-  align-self: start !important;
-  height: var(--cxt-stats-height) !important;
-  margin-top: 0 !important;
-}
-
-/* Deviation gets its own separate space below stats */
-.cxt-deviation-box {
-  top: calc(
-    var(--cxt-top-position) +
-    var(--cxt-stats-height) +
-    12px
-  ) !important;
-  right: 4% !important;
-  margin-top: 0 !important;
-  z-index: 3;
-}
-
-/* Landscape adjustment */
-@media (orientation: landscape) {
-  .cxt-screen {
-    --cxt-top-position: 5%;
-    --cxt-stats-height: 100px;
-  }
-}
-/* FOUR FLOATING GOLD ACTIONS */
-.cxt-control-actions {
-  left: 10% !important;
-  width: 80% !important;
-  display: grid !important;
-  grid-template-columns: repeat(4, 1fr) !important;
-  gap: 8px !important;
-}
-
-.cxt-control-actions button {
-  width: 100% !important;
-  min-width: 0 !important;
-  font-weight: 900 !important;
-  color: #F5D061 !important;
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  text-shadow: 0 0 8px #D4AF37aa;
-}
-
-@media (max-width: 380px) {
-  .cxt-control-actions {
-    left: 7% !important;
-    width: 86% !important;
-    gap: 5px !important;
   }
 }
