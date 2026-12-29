@@ -1,1 +1,125 @@
 
+import './cxt-layout.css'
+
+type CxtMode = 'solo' | 'duel' | 'tournament'
+
+type CxtLayoutProps = {
+  mode: CxtMode
+  scramble?: string
+  timerText?: string
+  roomCode?: string
+  leftPlayer?: {
+    name: string
+    rank: string
+    image?: string
+  }
+  rightPlayer?: {
+    name: string
+    rank: string
+    image?: string
+  }
+  onNavigate?: (page: string) => void
+}
+
+const cubeColors = [
+  '#ffffff', '#facc15', '#ef4444', '#ffffff', '#22c55e',
+  '#f97316', '#ffffff', '#facc15', '#3b82f6', '#ef4444',
+  '#22c55e', '#f97316', '#ffffff', '#facc15', '#3b82f6',
+  '#ef4444', '#22c55e', '#f97316', '#ffffff', '#facc15',
+  '#3b82f6', '#ef4444', '#22c55e', '#f97316', '#ffffff',
+]
+
+function PlayerCard({
+  name,
+  rank,
+  image,
+}: {
+  name: string
+  rank: string
+  image?: string
+}) {
+  return (
+    <div className="cxt-player-card">
+      <div className="cxt-player-avatar">
+        {image ? <img src={image} alt="" /> : 'IMAGE'}
+      </div>
+      <div className="cxt-player-info">
+        <strong>{name}</strong>
+        <span>Rank : <b>{rank}</b></span>
+      </div>
+    </div>
+  )
+}
+
+export default function CxtLayout({
+  mode,
+  scramble = 'Preparing scramble...',
+  timerText = '0.00',
+  roomCode,
+  leftPlayer = { name: 'Player 1', rank: 'Unrated' },
+  rightPlayer = { name: 'Player 2', rank: 'Unrated' },
+  onNavigate,
+}: CxtLayoutProps) {
+  const showPlayers = mode === 'tournament' || mode === 'duel'
+  const showRoom = mode === 'tournament'
+
+  return (
+    <main className="cxt-screen">
+      <div className="cxt-top-row">
+        <div className="cxt-cube-preview">
+          <div className="cxt-mini-cube">
+            {cubeColors.map((color, index) => (
+              <span key={index} style={{ background: color }} />
+            ))}
+          </div>
+        </div>
+
+        <div className="cxt-scramble">
+          {scramble}
+        </div>
+
+        <div className="cxt-stats-box cxt-average-box">
+          <span>Mo3: --</span>
+          <span>Ao5: --</span>
+          <span>Ao12: --</span>
+          <span>Ao50: --</span>
+          <span>Ao100: --</span>
+          <span>Ao1000: --</span>
+        </div>
+      </div>
+
+      <div className="cxt-side-nav">
+        <button onClick={() => onNavigate?.('Home')} aria-label="Home">⌂</button>
+        <button onClick={() => onNavigate?.('Cube')} aria-label="Cube">▣</button>
+        <button onClick={() => onNavigate?.('Setting')} aria-label="Setting">⚙</button>
+      </div>
+
+      <div className="cxt-deviation-box">
+        <span>Deviation: --</span>
+        <span>Mean: --</span>
+        <span>Best: --</span>
+        <span>Count: 0</span>
+      </div>
+
+      <section className="cxt-timer-panel">
+        <div className="cxt-timer-value">{timerText}</div>
+      </section>
+
+      {showPlayers && (
+        <section className="cxt-versus-row">
+          <PlayerCard {...leftPlayer} />
+          <div className="cxt-versus-text">VS</div>
+          <PlayerCard {...rightPlayer} />
+        </section>
+      )}
+
+      {showRoom && (
+        <div className="cxt-room-plate">
+          <span>ROOM :</span>
+          <strong>{roomCode || '----'}</strong>
+        </div>
+      )}
+    </main>
+  )
+}
+
