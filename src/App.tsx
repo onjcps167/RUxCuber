@@ -516,7 +516,7 @@ function TimerPage() {
       ...old,
     ])
 
-    // A new solve allows one deletion of the latest record.
+    // Show X immediately after a new solve is completed.
     setCanDeleteLatest(true)
 
     void nextScramble()
@@ -611,23 +611,23 @@ function TimerPage() {
     )
   }
 
-  // X cancels a running attempt, or deletes only the latest record once.
+  // Delete only after the user confirms.
   const deleteCurrentSolve = () => {
-    cancelHold()
-
-    if (runningRef.current) {
-      runningRef.current = false
-      setRunning(false)
-      sessionRef.current = null
-
-      setElapsed(0)
-      setDisplayOverride(null)
-
-      void nextScramble()
+    if (
+      runningRef.current ||
+      holding ||
+      armed ||
+      solves.length === 0 ||
+      !canDeleteLatest
+    ) {
       return
     }
 
-    if (solves.length === 0 || !canDeleteLatest) return
+    const confirmed = window.confirm(
+      "Delete time? This time can't be restored. Are you sure?"
+    )
+
+    if (!confirmed) return
 
     setSolves(old => old.slice(1))
     setCanDeleteLatest(false)
@@ -679,6 +679,13 @@ function TimerPage() {
 
   const timerText = displayOverride ?? formatTime(elapsed)
 
+  const showDeleteButton =
+    !running &&
+    !holding &&
+    !armed &&
+    solves.length > 0 &&
+    canDeleteLatest
+
   return (
     <div className="cxt-page-wrapper">
       <CxtLayout
@@ -694,19 +701,17 @@ function TimerPage() {
 
       <div className="cxt-controls">
         <div className="cxt-control-actions">
-          <button
-            className="cxt-gold-button"
-            onClick={deleteCurrentSolve}
-            disabled={
-              !running &&
-              !armed &&
-              !holding &&
-              (solves.length === 0 || !canDeleteLatest)
-            }
-            aria-label="Delete latest solve or cancel current attempt"
-          >
-            X
-          </button>
+          {showDeleteButton ? (
+            <button
+              className="cxt-gold-button"
+              onClick={deleteCurrentSolve}
+              aria-label="Delete latest solve"
+            >
+              X
+            </button>
+          ) : (
+            <span aria-hidden="true" />
+          )}
 
           <button
             className="cxt-gold-button cxt-retry-button"
