@@ -416,6 +416,7 @@ function HomePage({
 function TimerPage() {
   const [scramble, setScramble] = useState('Preparing scramble…')
   const [running, setRunning] = useState(false)
+  const [holding, setHolding] = useState(false)
   const [armed, setArmed] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [displayOverride, setDisplayOverride] = useState<string | null>(null)
@@ -448,8 +449,6 @@ function TimerPage() {
 
     scrambleRef.current = next
     setScramble(next)
-
-    // Prepare another scramble in the background.
     void queueRef.current.prepare(generateScramble)
   }, [])
 
@@ -478,15 +477,14 @@ function TimerPage() {
 
     setDisplayOverride(null)
     setElapsed(0)
+    setHolding(false)
+    setArmed(false)
+    armedRef.current = false
 
     sessionRef.current = createTimerSession(performance.now())
     runningRef.current = true
     setRunning(true)
 
-    armedRef.current = false
-    setArmed(false)
-
-    // Keep the next scramble prepared.
     void queueRef.current.prepare(generateScramble)
   }
 
@@ -517,12 +515,16 @@ function TimerPage() {
       ...old,
     ])
 
-    // Load the next scramble immediately from the prepared queue.
     void nextScramble()
   }
 
+  // Begin holding: red immediately, green after 1 second.
   const holdStart = () => {
     if (runningRef.current || holdRef.current) return
+
+    setHolding(true)
+    setArmed(false)
+    armedRef.current = false
 
     holdRef.current = setTimeout(() => {
       holdRef.current = null
@@ -531,6 +533,7 @@ function TimerPage() {
     }, 1000)
   }
 
+  // Release: start only if the green ready state was reached.
   const holdEnd = () => {
     if (holdRef.current) {
       clearTimeout(holdRef.current)
@@ -538,26 +541,36 @@ function TimerPage() {
     }
 
     if (runningRef.current) {
+      setHolding(false)
+      setArmed(false)
+      armedRef.current = false
       stop()
-    } else if (armedRef.current) {
-      start()
+      return
     }
 
-    armedRef.current = false
+    const wasReady = armedRef.current
+
+    setHolding(false)
     setArmed(false)
+    armedRef.current = false
+
+    if (wasReady) {
+      start()
+    }
   }
 
+  // Cancel a hold without starting the timer.
   const cancelHold = () => {
     if (holdRef.current) {
       clearTimeout(holdRef.current)
       holdRef.current = null
     }
 
-    armedRef.current = false
+    setHolding(false)
     setArmed(false)
+    armedRef.current = false
   }
 
-  // Retry the latest completed scramble without recording a new solve.
   const retryCurrent = () => {
     if (runningRef.current) return
 
@@ -574,11 +587,12 @@ function TimerPage() {
     setDisplayOverride(null)
   }
 
-  // Apply penalties to the latest solve while preserving its raw time.
   const addPenalty = (penalty: '+2' | 'DNF') => {
     if (runningRef.current || solves.length === 0) return
 
     const latestSolve = solves[0]
+
+    if (latestSolve.time === null) return
 
     if (penalty === 'DNF') {
       setDisplayOverride('DNF')
@@ -588,14 +602,11 @@ function TimerPage() {
 
     setSolves(old =>
       old.map((solve, index) =>
-        index === 0
-          ? { ...solve, penalty }
-          : solve
+        index === 0 ? { ...solve, penalty } : solve
       )
     )
   }
 
-  // X cancels a running solve or deletes the latest completed solve.
   const deleteCurrentSolve = () => {
     cancelHold()
 
@@ -652,7 +663,6 @@ function TimerPage() {
     }
   })
 
-  // Clear a pending hold when leaving the timer page.
   useEffect(() => {
     return () => {
       if (holdRef.current) {
@@ -669,6 +679,7 @@ function TimerPage() {
         mode="solo"
         scramble={scramble}
         timerText={timerText}
+        timerHolding={holding}
         timerReady={armed}
         onTouchStart={holdStart}
         onTouchEnd={holdEnd}
@@ -680,7 +691,7 @@ function TimerPage() {
           <button
             className="cxt-gold-button"
             onClick={deleteCurrentSolve}
-            disabled={!running && solves.length === 0 && !armed}
+            disabled={!running && solves.length === 0 && !armed && !holding}
             aria-label="Delete or cancel current solve"
           >
             X
