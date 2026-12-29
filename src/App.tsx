@@ -418,6 +418,7 @@ function TimerPage() {
   const [running, setRunning] = useState(false)
   const [armed, setArmed] = useState(false)
   const [elapsed, setElapsed] = useState(0)
+  const [displayOverride, setDisplayOverride] = useState<string | null>(null)
   const [solves, setSolves] = useState<Solve[]>(() => loadSolves())
 
   const queueRef = useRef(new ScrambleQueue())
@@ -426,6 +427,15 @@ function TimerPage() {
   const armedRef = useRef(false)
   const runningRef = useRef(false)
   const scrambleRef = useRef('')
+
+  const formatTime = (ms: number) => {
+    const total = Math.max(0, ms)
+    const seconds = Math.floor(total / 1000)
+    const centiseconds = Math.floor((total % 1000) / 10)
+    const minutes = Math.floor(seconds / 60)
+
+    return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
+  }
 
   const nextScramble = useCallback(async () => {
     await queueRef.current.prepare(generateScramble)
@@ -438,6 +448,8 @@ function TimerPage() {
 
     scrambleRef.current = next
     setScramble(next)
+
+    // Prepare another scramble in the background.
     void queueRef.current.prepare(generateScramble)
   }, [])
 
@@ -464,23 +476,33 @@ function TimerPage() {
   const start = () => {
     if (runningRef.current) return
 
-    sessionRef.current = createTimerSession(performance.now())
+    setDisplayOverride(null)
     setElapsed(0)
+
+    sessionRef.current = createTimerSession(performance.now())
     runningRef.current = true
     setRunning(true)
+
     armedRef.current = false
     setArmed(false)
 
+    // Keep the next scramble prepared.
     void queueRef.current.prepare(generateScramble)
   }
 
   const stop = () => {
     if (!runningRef.current || !sessionRef.current) return
 
-    const finalTime = getElapsedMs(sessionRef.current, performance.now())
+    const finalTime = getElapsedMs(
+      sessionRef.current,
+      performance.now()
+    )
+
     const completedScramble = scrambleRef.current
 
     setElapsed(finalTime)
+    setDisplayOverride(null)
+
     runningRef.current = false
     setRunning(false)
     sessionRef.current = null
@@ -495,6 +517,7 @@ function TimerPage() {
       ...old,
     ])
 
+    // Load the next scramble immediately from the prepared queue.
     void nextScramble()
   }
 
@@ -534,29 +557,45 @@ function TimerPage() {
     setArmed(false)
   }
 
+  // Retry the latest completed scramble without recording a new solve.
   const retryCurrent = () => {
     if (runningRef.current) return
 
     cancelHold()
 
-    const previousScramble = solves[0]?.scramble || scrambleRef.current
+    const previousScramble =
+      solves[0]?.scramble || scrambleRef.current
+
     if (!previousScramble) return
 
     scrambleRef.current = previousScramble
     setScramble(previousScramble)
     setElapsed(0)
+    setDisplayOverride(null)
   }
 
+  // Apply penalties to the latest solve while preserving its raw time.
   const addPenalty = (penalty: '+2' | 'DNF') => {
     if (runningRef.current || solves.length === 0) return
 
+    const latestSolve = solves[0]
+
+    if (penalty === 'DNF') {
+      setDisplayOverride('DNF')
+    } else {
+      setDisplayOverride(`+${formatTime(latestSolve.time + 2000)}`)
+    }
+
     setSolves(old =>
       old.map((solve, index) =>
-        index === 0 ? { ...solve, penalty } : solve
+        index === 0
+          ? { ...solve, penalty }
+          : solve
       )
     )
   }
 
+  // X cancels a running solve or deletes the latest completed solve.
   const deleteCurrentSolve = () => {
     cancelHold()
 
@@ -564,7 +603,10 @@ function TimerPage() {
       runningRef.current = false
       setRunning(false)
       sessionRef.current = null
+
       setElapsed(0)
+      setDisplayOverride(null)
+
       void nextScramble()
       return
     }
@@ -574,20 +616,14 @@ function TimerPage() {
     }
 
     setElapsed(0)
+    setDisplayOverride(null)
   }
 
-  const formatTime = (ms: number) => {
-    const total = Math.max(0, ms)
-    const seconds = Math.floor(total / 1000)
-    const centiseconds = Math.floor((total % 1000) / 10)
-    const minutes = Math.floor(seconds / 60)
-
-    return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
-  }
-
+  // Keyboard controls.
   useEffect(() => {
     const keyDown = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || e.repeat) return
+
       e.preventDefault()
 
       if (runningRef.current) {
@@ -599,9 +635,12 @@ function TimerPage() {
 
     const keyUp = (e: KeyboardEvent) => {
       if (e.code !== 'Space') return
+
       e.preventDefault()
 
-      if (!runningRef.current) holdEnd()
+      if (!runningRef.current) {
+        holdEnd()
+      }
     }
 
     window.addEventListener('keydown', keyDown)
@@ -613,18 +652,23 @@ function TimerPage() {
     }
   })
 
+  // Clear a pending hold when leaving the timer page.
   useEffect(() => {
     return () => {
-      if (holdRef.current) clearTimeout(holdRef.current)
+      if (holdRef.current) {
+        clearTimeout(holdRef.current)
+      }
     }
   }, [])
+
+  const timerText = displayOverride ?? formatTime(elapsed)
 
   return (
     <div className="cxt-page-wrapper">
       <CxtLayout
         mode="solo"
         scramble={scramble}
-        timerText={formatTime(elapsed)}
+        timerText={timerText}
         timerReady={armed}
         onTouchStart={holdStart}
         onTouchEnd={holdEnd}
