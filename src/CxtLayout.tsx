@@ -75,7 +75,7 @@ export default function CxtLayout({
     if (!(target instanceof Element)) return true
 
     return !!target.closest(
-      '.cxt-top-row, .cxt-side-nav, .cxt-deviation-box, .cxt-timer-panel, .cxt-versus-row, .cxt-room-plate, button'
+      '.cxt-top-row, .cxt-side-nav, .cxt-deviation-box, .cxt-versus-row, .cxt-room-plate, button'
     )
   }
 
