@@ -1,4 +1,8 @@
-/* RUxCuber CXT — Fixed Mobile Layout */
+
+/* =========================================
+   RUxCuber CXT — Reference-Based Mobile UI
+   Floating Timer • Compact Panels • Gold Theme
+========================================= */
 
 * {
   box-sizing: border-box;
@@ -12,7 +16,7 @@
   min-height: 0;
   overflow: hidden;
   background: #050505;
-  color: white;
+  color: #fff;
   font-family: Arial, sans-serif;
 }
 
@@ -21,13 +25,17 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 0;
   overflow: hidden;
   padding: 0;
-  color: white;
+  color: #fff;
   background:
     radial-gradient(ellipse at 50% 48%, #30200b 0%, transparent 48%),
-    repeating-linear-gradient(135deg, transparent 0 90px, #9b681d22 92px, transparent 96px),
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 90px,
+      #9b681d22 92px,
+      transparent 96px
+    ),
     linear-gradient(145deg, #050505, #15110a 50%, #030303);
   font-family: Arial, sans-serif;
 }
@@ -38,50 +46,55 @@
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(130deg, transparent 18%, #d99a2b55 18.2%, transparent 18.8%),
-    linear-gradient(155deg, transparent 48%, #f7c65b44 48.2%, transparent 48.8%),
-    linear-gradient(25deg, transparent 72%, #e8a72d44 72.2%, transparent 72.8%);
+    linear-gradient(130deg, transparent 18%, #d99a2b33 18.2%, transparent 18.8%),
+    linear-gradient(155deg, transparent 48%, #f7c65b33 48.2%, transparent 48.8%),
+    linear-gradient(25deg, transparent 72%, #e8a72d33 72.2%, transparent 72.8%);
 }
 
-/* TOP ROW */
-
-.cxt-top-row {
-  position: absolute;
-  z-index: 2;
-  top: 2.5%;
-  left: 2.5%;
-  width: 95%;
-  display: grid;
-  grid-template-columns: 22% minmax(0, 1fr) 22%;
-  gap: 8px;
-  align-items: center;
-}
+/* =========================================
+   SHARED GOLD PANEL FINISH
+========================================= */
 
 .cxt-cube-preview,
 .cxt-scramble,
 .cxt-stats-box,
 .cxt-deviation-box,
-.cxt-timer-panel,
 .cxt-player-card,
 .cxt-room-plate {
-  background: linear-gradient(145deg, #090909, #17130b);
+  background: linear-gradient(145deg, #080808, #17130b);
   border: 2px solid #d9a52e;
   box-shadow:
-    0 0 8px #e9b43e,
-    inset 0 0 0 2px #fff0b4,
-    inset 0 0 0 5px #765019;
+    0 0 7px #e9b43e99,
+    inset 0 0 0 1px #fff0b4,
+    inset 0 0 0 4px #765019;
+}
+
+/* =========================================
+   TOP ROW
+========================================= */
+
+.cxt-top-row {
+  position: absolute;
+  z-index: 3;
+  top: max(12%, env(safe-area-inset-top));
+  left: 4%;
+  width: 92%;
+  display: grid;
+  grid-template-columns: 19% minmax(0, 1fr) 19%;
+  gap: 7px;
+  align-items: center;
 }
 
 .cxt-cube-preview {
-  height: clamp(72px, 12vh, 125px);
+  height: clamp(62px, 9vh, 100px);
   display: grid;
   place-items: center;
-  border-radius: 15px;
+  border-radius: 12px;
   overflow: hidden;
 }
 
 .cxt-mini-cube {
-  width: min(85%, 90px);
+  width: min(78%, 68px);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 2px;
@@ -94,109 +107,151 @@
 
 .cxt-scramble {
   min-width: 0;
-  min-height: 65px;
-  padding: 6px 10px;
-  border-radius: 35px;
+  min-height: 55px;
+  max-height: 78px;
+  padding: 6px 9px;
+  border-radius: 28px;
   display: grid;
   place-items: center;
   text-align: center;
   overflow-wrap: anywhere;
-  font-size: clamp(10px, 2.5vw, 18px);
-  line-height: 1.4;
+  font-size: clamp(10px, 2.7vw, 15px);
+  line-height: 1.35;
 }
 
 .cxt-stats-box {
   min-width: 0;
-  height: clamp(125px, 22vh, 220px);
+  height: clamp(105px, 17vh, 155px);
+  padding: 6px 4px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 5px;
-  border-radius: 14px;
-  font-size: clamp(10px, 2.4vw, 17px);
+  gap: 4px;
+  font-size: clamp(9px, 2.2vw, 14px);
   text-align: center;
 }
 
-/* SIDE NAVIGATION */
+/* =========================================
+   FLOATING SIDE NAVIGATION
+========================================= */
 
 .cxt-side-nav {
   position: absolute;
-  z-index: 5;
-  left: 3%;
-  top: 26%;
+  z-index: 7;
+  left: 4%;
+  top: 30%;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .cxt-side-nav button {
-  width: clamp(44px, 13vw, 65px);
-  height: clamp(44px, 13vw, 65px);
+  width: clamp(43px, 11vw, 57px);
+  height: clamp(43px, 11vw, 57px);
+  padding: 0;
+  display: grid;
+  place-items: center;
   color: #080808;
-  font-size: clamp(24px, 7vw, 34px);
-  font-weight: bold;
-  border: 2px solid #e7b844;
-  border-radius: 13px;
-  background: linear-gradient(145deg, #fff0a8, #d99b20 55%, #8b5a0b);
-  box-shadow: 0 0 9px #eab83d, inset 0 0 0 2px white;
+  font-size: clamp(22px, 6vw, 30px);
+  font-weight: 900;
+  border: 2px solid #f5d061;
+  border-radius: 12px;
+  background: linear-gradient(
+    145deg,
+    #fff4bd 0%,
+    #f5d061 20%,
+    #d4af37 48%,
+    #a87516 75%,
+    #68420b 100%
+  );
+  box-shadow:
+    0 0 7px #f5c84d,
+    0 0 13px #d4af3760,
+    inset 0 0 0 2px #fff2b2,
+    inset 0 -3px 6px #593600;
   cursor: pointer;
 }
 
-/* DEVIATION / MEAN / BEST */
+/* =========================================
+   DEVIATION / MEAN / BEST
+========================================= */
 
 .cxt-deviation-box {
   position: absolute;
-  z-index: 2;
-  right: 3%;
-  top: 26%;
-  width: 22%;
+  z-index: 3;
+  right: 4%;
+  top: 30%;
+  width: 21%;
   min-width: 0;
-  padding: 9px 6px;
-  border-radius: 14px;
+  padding: 8px 5px;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 5px;
-  font-size: clamp(10px, 2.5vw, 17px);
+  font-size: clamp(9px, 2.3vw, 14px);
 }
 
-/* MAIN TIMER */
+/* =========================================
+   FLOATING MAIN TIMER
+   No textbox, no background panel
+========================================= */
 
 .cxt-timer-panel {
   position: absolute;
-  z-index: 2;
-  top: 40%;
-  left: 18%;
-  width: 64%;
-  height: 18%;
-  min-height: 115px;
+  z-index: 3;
+  top: 43%;
+  left: 50%;
+  width: 90%;
+  height: 15%;
+  min-height: 90px;
   margin: 0;
-  border-radius: 35px;
+  padding: 0;
+  transform: translateX(-50%);
   display: grid;
   place-items: center;
-  background: #050505;
-  border-color: #f0c75b;
-  box-shadow:
-    0 0 15px #d99b24,
-    inset 0 0 0 5px #aaa,
-    inset 0 0 0 10px #5c4219;
+
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 .cxt-timer-value {
-  font-size: clamp(58px, 15vw, 130px);
-  font-weight: 800;
-  letter-spacing: -4px;
+  width: 100%;
+  padding: 0;
+  margin: 0;
   color: #f5c84d;
-  text-shadow: 0 2px 2px #fff, 0 5px 8px #a36500;
+  font-size: clamp(68px, 18vw, 130px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -4px;
   text-align: center;
+  text-shadow:
+    0 2px 2px #fff0a0,
+    0 4px 5px #a36500,
+    0 0 13px #d99b24;
 }
 
-/* TIMER ACTION BUTTONS */
+/* Green when timer is armed */
+
+.cxt-timer-value.timer-ready {
+  color: #39e75f;
+  text-shadow:
+    0 0 8px #39e75f,
+    0 0 18px #39e75f,
+    0 0 30px #168d32;
+}
+
+/* =========================================
+   FLOATING TIMER ACTION BUTTONS
+   Three separate buttons, no container panel
+========================================= */
 
 .cxt-controls {
   position: absolute;
-  z-index: 6;
+  z-index: 8;
   inset: 0;
   padding: 0;
   margin: 0;
@@ -205,76 +260,104 @@
 }
 
 .cxt-hold-button {
-  display: none;
+  display: none !important;
 }
 
 .cxt-control-actions {
   position: absolute;
-  top: 59%;
-  left: 20%;
-  width: 60%;
+  top: 61%;
+  left: 19%;
+  width: 62%;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   pointer-events: auto;
 }
 
 .cxt-control-actions button {
+  width: 100%;
   min-width: 0;
-  min-height: 48px;
-  padding: 7px 3px;
-  border: 2px solid #f0bd39;
+  height: clamp(48px, 8vh, 66px);
+  padding: 4px;
+  display: grid;
+  place-items: center;
+
+  border: 2px solid #f5d061;
   border-radius: 13px;
-  background: linear-gradient(145deg, #fff0a8, #d99b20 55%, #8b5a0b);
+  background: linear-gradient(
+    145deg,
+    #fff4bd 0%,
+    #f5d061 20%,
+    #d4af37 48%,
+    #a87516 75%,
+    #68420b 100%
+  );
   color: #080808;
-  font-size: clamp(12px, 3.3vw, 17px);
+  font-size: clamp(13px, 3.5vw, 18px);
   font-weight: 900;
-  box-shadow: 0 0 8px #eab83d;
+
+  box-shadow:
+    0 0 8px #f5c84d,
+    0 0 15px #d4af3780,
+    inset 0 0 0 2px #fff2b2,
+    inset 0 -4px 7px #593600;
+
   cursor: pointer;
 }
 
-.cxt-control-actions button:nth-child(n+4) {
-  display: none;
+.cxt-control-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-/* VS PLAYERS */
+.cxt-control-actions button:nth-child(n+4) {
+  display: none !important;
+}
+
+/* =========================================
+   VS PLAYERS
+========================================= */
 
 .cxt-versus-row {
   position: absolute;
-  z-index: 2;
-  top: 69%;
-  left: 2.5%;
-  width: 95%;
+  z-index: 3;
+  top: 74%;
+  left: 4%;
+  width: 92%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: 6px;
+  gap: 5px;
   align-items: center;
   margin: 0;
 }
 
 .cxt-player-card {
   min-width: 0;
-  height: clamp(78px, 12vh, 115px);
-  padding: 6px;
-  border-radius: 17px;
+  height: clamp(67px, 10vh, 95px);
+  padding: 5px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   overflow: hidden;
 }
 
 .cxt-player-avatar {
-  width: clamp(35px, 11vw, 65px);
-  height: clamp(35px, 11vw, 65px);
+  width: clamp(32px, 9vw, 55px);
+  height: clamp(32px, 9vw, 55px);
   flex-shrink: 0;
   border-radius: 50%;
   background: #f5f5f5;
   color: #111;
   display: grid;
   place-items: center;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: bold;
   overflow: hidden;
 }
@@ -289,8 +372,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: clamp(9px, 2.6vw, 17px);
+  gap: 4px;
+  font-size: clamp(8px, 2.3vw, 14px);
   overflow-wrap: anywhere;
 }
 
@@ -300,28 +383,31 @@
 
 .cxt-versus-text {
   color: #e8e8e8;
-  font-size: clamp(27px, 8vw, 60px);
+  font-size: clamp(24px, 7vw, 48px);
   font-weight: 900;
   text-shadow: 2px 3px 3px #8d641d;
 }
 
-/* ROOM */
+/* =========================================
+   ROOM PLATE
+========================================= */
 
 .cxt-room-plate {
   position: absolute;
-  z-index: 2;
-  top: 86%;
+  z-index: 3;
+  top: 88%;
   left: 17%;
   width: 66%;
-  height: 8%;
-  min-height: 48px;
+  height: 7%;
+  min-height: 42px;
   margin: 0;
-  border-radius: 35px;
+  padding: 4px;
+  border-radius: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  font-size: clamp(18px, 5vw, 35px);
+  gap: 7px;
+  font-size: clamp(16px, 4.5vw, 28px);
   font-weight: bold;
 }
 
@@ -329,87 +415,134 @@
   color: #ffd34f;
 }
 
-/* HIDE OLD HISTORY UNTIL ITS REDESIGN */
+/* =========================================
+   HIDE OLD HISTORY
+========================================= */
 
 .cxt-history {
   display: none !important;
 }
 
-/* SMALL MOBILE SCREENS */
+/* =========================================
+   SMALL MOBILE SCREENS
+========================================= */
 
-@media (max-width: 360px) {
+@media (max-width: 380px) {
   .cxt-top-row {
+    left: 3%;
+    width: 94%;
     gap: 5px;
+  }
+
+  .cxt-cube-preview {
+    height: 65px;
+  }
+
+  .cxt-scramble {
+    min-height: 48px;
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  .cxt-stats-box {
+    height: 105px;
+    font-size: 9px;
+  }
+
+  .cxt-side-nav {
+    gap: 8px;
+  }
+
+  .cxt-side-nav button {
+    width: 43px;
+    height: 43px;
   }
 
   .cxt-deviation-box {
     font-size: 9px;
+    padding: 6px 4px;
   }
 
   .cxt-control-actions {
+    left: 18%;
+    width: 64%;
     gap: 6px;
   }
 
   .cxt-control-actions button {
-    min-height: 43px;
-    font-size: 11px;
+    height: 46px;
+    font-size: 12px;
   }
 
   .cxt-player-card {
-    gap: 4px;
+    gap: 3px;
   }
 }
 
-/* LANDSCAPE / DESKTOP SAFETY */
+/* =========================================
+   LANDSCAPE
+========================================= */
 
 @media (orientation: landscape) {
-  .cxt-screen {
-    height: 100dvh;
+  .cxt-top-row {
+    top: 5%;
+    left: 3%;
+    width: 94%;
+    grid-template-columns: 13% minmax(0, 1fr) 16%;
+  }
+
+  .cxt-cube-preview {
+    height: 70px;
+  }
+
+  .cxt-stats-box {
+    height: 100px;
+  }
+
+  .cxt-side-nav {
+    top: 28%;
+  }
+
+  .cxt-deviation-box {
+    top: 28%;
   }
 
   .cxt-timer-panel {
-    top: 36%;
-    height: 25%;
-    width: 52%;
-    left: 24%;
+    top: 39%;
+    height: 18%;
+  }
+
+  .cxt-timer-value {
+    font-size: clamp(55px, 11vw, 95px);
   }
 
   .cxt-control-actions {
-    top: 63%;
-    left: 30%;
-    width: 40%;
+    top: 61%;
+    left: 32%;
+    width: 36%;
   }
 
   .cxt-versus-row {
-    top: 73%;
+    top: 75%;
   }
 
   .cxt-room-plate {
-    top: 88%;
+    top: 89%;
     height: 8%;
   }
 }
-/* RUxCuber Gold Button Finish */
 
-.cxt-control-actions button,
-.cxt-side-nav button {
-  background: linear-gradient(
-    145deg,
-    #fff4bd 0%,
-    #f5d061 20%,
-    #d4af37 48%,
-    #a87516 75%,
-    #68420b 100%
-  ) !important;
+/* =========================================
+   ACCESSIBILITY
+========================================= */
 
-  color: #080808 !important;
-  border: 3px solid #f5d061 !important;
-
-  box-shadow:
-    0 0 8px #f5c84d,
-    0 0 17px #d4af3780,
-    inset 0 0 0 2px #fff2b2,
-    inset 0 -4px 7px #593600 !important;
-
-  text-shadow: 0 1px 1px #fff0a0;
+@media (prefers-reduced-motion: reduce) {
+  .cxt-screen,
+  .cxt-screen::before,
+  .cxt-timer-value,
+  .cxt-control-actions button,
+  .cxt-side-nav button {
+    animation: none !important;
+    transition: none !important;
+  }
 }
