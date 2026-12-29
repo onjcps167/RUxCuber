@@ -773,8 +773,8 @@ return (
       </p>
     </section>
   </div>
-)
-
+ )
+}
 
 function VSPage() {
   return <div className="ru-page">
