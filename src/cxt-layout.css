@@ -289,3 +289,48 @@
   }
 }
 
+.cxt-page-wrapper {
+  min-height: 100vh;
+  background: #050505;
+  color: white;
+}
+
+.cxt-controls {
+  position: relative;
+  z-index: 2;
+  padding: 12px 18px 24px;
+  text-align: center;
+  background: #080808;
+}
+
+.cxt-hold-button {
+  width: min(90%, 420px);
+  min-height: 65px;
+  border: 2px solid #f5c84d;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f5d061, #9b6a13);
+  color: #080808;
+  font-size: 18px;
+  font-weight: 900;
+  touch-action: none;
+}
+
+.cxt-control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cxt-control-actions button {
+  padding: 10px 14px;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  background: #17130b;
+  color: #f5d061;
+}
+
+.cxt-history {
+  margin: 12px;
+}
