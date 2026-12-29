@@ -1,4 +1,5 @@
 
+import { useRef } from 'react'
 import './cxt-layout.css'
 
 type CxtMode = 'solo' | 'duel' | 'tournament'
@@ -19,6 +20,9 @@ type CxtLayoutProps = {
     image?: string
   }
   onNavigate?: (page: string) => void
+  onTouchStart?: () => void
+  onTouchEnd?: () => void
+  onTouchCancel?: () => void
 }
 
 const cubeColors = [
@@ -59,12 +63,49 @@ export default function CxtLayout({
   leftPlayer = { name: 'Player 1', rank: 'Unrated' },
   rightPlayer = { name: 'Player 2', rank: 'Unrated' },
   onNavigate,
+  onTouchStart,
+  onTouchEnd,
+  onTouchCancel,
 }: CxtLayoutProps) {
   const showPlayers = mode === 'tournament' || mode === 'duel'
   const showRoom = mode === 'tournament'
+  const activePointer = useRef<number | null>(null)
+
+  const isBlockedArea = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return true
+
+    return !!target.closest(
+      '.cxt-top-row, .cxt-side-nav, .cxt-deviation-box, .cxt-timer-panel, .cxt-versus-row, .cxt-room-plate, button'
+    )
+  }
 
   return (
-    <main className="cxt-screen">
+    <main
+      className="cxt-screen"
+      onPointerDown={e => {
+        if (isBlockedArea(e.target)) return
+        if (e.button !== 0) return
+
+        e.preventDefault()
+        activePointer.current = e.pointerId
+        e.currentTarget.setPointerCapture(e.pointerId)
+        onTouchStart?.()
+      }}
+      onPointerUp={e => {
+        if (activePointer.current !== e.pointerId) return
+
+        activePointer.current = null
+        onTouchEnd?.()
+      }}
+      onPointerCancel={e => {
+        if (activePointer.current !== e.pointerId) return
+
+        activePointer.current = null
+        onTouchCancel?.()
+      }}
+      onContextMenu={e => e.preventDefault()}
+      style={{ touchAction: 'none' }}
+    >
       <div className="cxt-top-row">
         <div className="cxt-cube-preview">
           <div className="cxt-mini-cube">
@@ -122,4 +163,3 @@ export default function CxtLayout({
     </main>
   )
 }
-
