@@ -627,6 +627,7 @@ function TimerPage() {
       className="cxt-gold-button cxt-retry-button"
       onClick={retryCurrent}
       disabled={running}
+      aria-label="Retry scramble"
     >
       ↻
     </button>
@@ -646,29 +647,78 @@ function TimerPage() {
     >
       DNF
     </button>
-
   </div>
 </div>
-
 }
 
 function VSPage() {
   return <div className="ru-page">
-    <div className="ru-heading"><div><div className="eyebrow"><Swords size={14} /> RU / COMPETITIVE</div><h1>1v1 VS</h1><p className="ru-muted">Challenge another real cuber.</p></div><span className="rank-pill">COMING LATER</span></div>
+    <div className="ru-heading">
+      <div>
+        <div className="eyebrow">
+          <Swords size={14} /> RU / COMPETITIVE
+        </div>
+        <h1>1v1 VS</h1>
+        <p className="ru-muted">Challenge another real cuber.</p>
+      </div>
+      <span className="rank-pill">COMING LATER</span>
+    </div>
+
     <section className="ru-panel">
       <div className="ru-grid">
-        <div className="ru-card"><User size={25} /><strong>PLAYER 1</strong><b>Waiting for your account</b><span className="ru-muted">Profile and rank will appear after sign-in is implemented.</span></div>
-        <div className="ru-card"><User size={25} /><strong>PLAYER 2</strong><b>Waiting for a real opponent</b><span className="ru-muted">No bots or generated players.</span></div>
+        <div className="ru-card">
+          <User size={25} />
+          <strong>PLAYER 1</strong>
+          <b>Waiting for your account</b>
+          <span className="ru-muted">
+            Profile and rank will appear after sign-in is implemented.
+          </span>
+        </div>
+
+        <div className="ru-card">
+          <User size={25} />
+          <strong>PLAYER 2</strong>
+          <b>Waiting for a real opponent</b>
+          <span className="ru-muted">
+            No bots or generated players.
+          </span>
+        </div>
       </div>
-      <div style={{ textAlign: 'center', padding: 18, color: '#f5d061', fontWeight: 900, fontSize: 24 }}>VS</div>
-      <div className="ru-warning">Matchmaking, server-authoritative turns, camera, microphone, disconnect rules, and match scoring require Phase 5 backend work. This page is a visual preview only.</div>
+
+      <div style={{
+        textAlign: 'center',
+        padding: 18,
+        color: '#f5d061',
+        fontWeight: 900,
+        fontSize: 24
+      }}>
+        VS
+      </div>
+
+      <div className="ru-warning">
+        Matchmaking, server-authoritative turns, camera, microphone,
+        disconnect rules, and match scoring require Phase 5 backend work.
+        This page is a visual preview only.
+      </div>
     </section>
+
     <section className="ru-grid">
-      <div className="ru-card"><Clock3 /><strong>90-SECOND TURN</strong><span className="ru-muted">Planned match rule.</span></div>
-      <div className="ru-card"><Trophy /><strong>FIRST TO 5</strong><span className="ru-muted">Planned match rule with 4-point lead.</span></div>
+      <div className="ru-card">
+        <Clock3 />
+        <strong>90-SECOND TURN</strong>
+        <span className="ru-muted">Planned match rule.</span>
+      </div>
+
+      <div className="ru-card">
+        <Trophy />
+        <strong>FIRST TO 5</strong>
+        <span className="ru-muted">
+          Planned match rule with 4-point lead.
+        </span>
+      </div>
     </section>
   </div>
-}
+      }
 
 function TournamentPage() {
   return <div className="ru-page">
