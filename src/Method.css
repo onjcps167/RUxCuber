@@ -1,1 +1,290 @@
 
+/* =========================================
+   RUxCuber — METHOD PAGE
+   CFOP / ROUX / ZB
+   OBSIDIAN BLACK & METALLIC GOLD
+========================================= */
+
+.method-page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: #eeeae0;
+}
+
+/* PAGE HEADER */
+
+.method-page .method-header {
+  margin-bottom: 5px;
+}
+
+.method-page .method-header h1 {
+  margin: 0;
+  color: #f5d061;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(38px, 7vw, 58px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.method-page .method-header p {
+  margin-top: 9px;
+  color: #96938b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ACCORDION CONTAINER */
+
+.ru-method-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 100%;
+}
+
+/* ACCORDION CARD */
+
+.ru-method-section {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #a98228;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1b1b1b, #090a0c);
+  box-shadow:
+    0 0 10px #d4af371c,
+    inset 0 0 0 1px #ffffff08;
+  transition: border-color .25s, box-shadow .25s;
+}
+
+.ru-method-section.open {
+  border-color: #f5d061;
+  box-shadow:
+    0 0 16px #d4af3730,
+    inset 0 0 0 1px #f5d06120;
+}
+
+/* ACCORDION HEADER BUTTON */
+
+.ru-method-heading {
+  width: 100%;
+  min-height: 75px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #f5d061;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ru-method-heading:active {
+  background: #d4af3710;
+}
+
+.ru-method-heading .method-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ru-method-heading strong {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.ru-method-heading small {
+  color: #96938b;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+}
+
+.ru-method-heading svg {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: #f5d061;
+  transition: transform .3s ease;
+}
+
+.ru-method-section.open .ru-method-heading svg {
+  transform: rotate(180deg);
+}
+
+/* ACCORDION OPEN/CLOSE ANIMATION */
+
+.ru-method-content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows .35s ease;
+}
+
+.ru-method-section.open .ru-method-content {
+  grid-template-rows: 1fr;
+}
+
+.ru-method-content-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* SUBCATEGORY GRID */
+
+.ru-method-subcategories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 16px 17px;
+}
+
+/* SUBCATEGORY BUTTON */
+
+.ru-method-subcategories button {
+  min-width: 0;
+  min-height: 53px;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #f5d061;
+  background: linear-gradient(145deg, #242016, #101114);
+  border: 1px solid #a98228;
+  border-radius: 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform .2s,
+    background .2s,
+    border-color .2s;
+}
+
+.ru-method-subcategories button:hover {
+  border-color: #f5d061;
+  background: #d4af3718;
+}
+
+.ru-method-subcategories button:active {
+  transform: scale(.96);
+  background: #d4af3728;
+}
+
+/* DETAIL PAGE */
+
+.ru-method-detail {
+  width: 100%;
+  min-height: 420px;
+  padding: 22px;
+  border: 1px solid #d4af37;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #191919, #090a0c);
+  box-shadow: 0 0 15px #d4af3718;
+}
+
+.ru-method-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 0;
+  color: #f5d061;
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.ru-method-detail h1 {
+  margin: 25px 0 12px;
+  color: #f5d061;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(38px, 8vw, 58px);
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.ru-method-detail p {
+  max-width: 650px;
+  color: #aaa79e;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.ru-method-detail .method-placeholder {
+  margin-top: 25px;
+  padding: 20px;
+  border: 1px dashed #d4af3755;
+  border-radius: 12px;
+  color: #aaa18a;
+  background: #d4af3708;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .method-page {
+    gap: 16px;
+  }
+
+  .ru-method-heading {
+    min-height: 67px;
+    padding: 13px 15px;
+  }
+
+  .ru-method-subcategories {
+    gap: 8px;
+    padding: 0 12px 13px;
+  }
+
+  .ru-method-subcategories button {
+    min-height: 48px;
+    font-size: 10px;
+  }
+
+  .ru-method-detail {
+    padding: 17px;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 360px) {
+  .ru-method-heading strong {
+    font-size: 23px;
+  }
+
+  .ru-method-heading small {
+    font-size: 9px;
+  }
+
+  .ru-method-subcategories {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .ru-method-section,
+  .ru-method-content,
+  .ru-method-heading svg,
+  .ru-method-subcategories button {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
