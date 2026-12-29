@@ -620,43 +620,122 @@ function TimerPage() {
     return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
   }
 
-  if (running) {
-    return (
-      <div
-        onPointerUp={e => {
-          e.preventDefault()
+
+return (
+  <div className="cxt-page-wrapper">
+    <CxtLayout
+      mode="solo"
+      scramble={scramble}
+      timerText={formatTime(elapsed)}
+      onTouchStart={holdStart}
+      onTouchEnd={holdEnd}
+      onTouchCancel={() => {
+        if (runningRef.current) {
           stop()
-        }}
-        onContextMenu={e => e.preventDefault()}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 9999,
-          width: '100%',
-          height: '100%',
-          background: '#000',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          touchAction: 'none',
-          userSelect: 'none'
-        }}
-      >
-        <img
-          src="/solving.png"
-          alt=""
-          draggable={false}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'contain',
-            display: 'block',
-            pointerEvents: 'none'
-          }}
-        />
+        } else {
+          cancelHold()
+        }
+      }}
+    />
+
+    <div className="cxt-controls">
+      <div className="cxt-control-actions">
+        <button onClick={() => void nextScramble()} disabled={running}>
+          NEW SCRAMBLE
+        </button>
+
+        <button onClick={() => addPenalty('+2')} disabled={!solves.length}>
+          +2
+        </button>
+
+        <button onClick={() => addPenalty('DNF')} disabled={!solves.length}>
+          DNF
+        </button>
+
+        <button onClick={() => setElapsed(0)}>
+          RESET
+        </button>
       </div>
-    )
-  }
+    </div>
+
+    <section className="ru-panel cxt-history">
+      <div className="ru-heading">
+        <strong><Clock3 size={16} /> Solve History</strong>
+        <span className="ru-muted">{getSolveCount(solves)} solves</span>
+      </div>
+
+      <div className="ru-actions">
+        <span>Count: {getSolveCount(solves)}</span>
+        <span>Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}</span>
+        <span>Mean: {getMean(solves) === null ? '—' : formatTime(getMean(solves)!)}</span>
+        <span>Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}</span>
+        <span>Mo3: {getMo3(solves) === null ? '—' : formatTime(getMo3(solves)!)}</span>
+        <span>Ao5: {getAo5(solves) === null ? '—' : formatTime(getAo5(solves)!)}</span>
+        <span>Ao12: {getAo12(solves) === null ? '—' : formatTime(getAo12(solves)!)}</span>
+        <span>Ao50: {getAo50(solves) === null ? '—' : formatTime(getAo50(solves)!)}</span>
+        <span>Ao100: {getAo100(solves) === null ? '—' : formatTime(getAo100(solves)!)}</span>
+        <span>Ao1000: {getAo1000(solves) === null ? '—' : formatTime(getAo1000(solves)!)}</span>
+        <span>Deviation: {getDeviation(solves) === null ? '—' : formatTime(getDeviation(solves)!)}</span>
+        <span>DNF: {getDNFCount(solves)}</span>
+      </div>
+
+      {solves.length === 0 ? (
+        <p className="ru-muted">No solves yet.</p>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table className="ru-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Penalty</th>
+                <th>Scramble</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {solves.map((s, i) => (
+                <tr key={s.id}>
+                  <td>{solves.length - i}</td>
+                  <td>
+                    {s.penalty === 'DNF'
+                      ? 'DNF'
+                      : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
+                  </td>
+                  <td>{s.penalty || '—'}</td>
+                  <td>{s.scramble}</td>
+                  <td>
+                    <div className="ru-actions">
+                      <button
+                        className="ru-btn secondary"
+                        onClick={() => retrySolve(s)}
+                        disabled={running}
+                      >
+                        RETRY
+                      </button>
+                      <button
+                        className="ru-btn secondary"
+                        onClick={() => deleteSolve(s.id)}
+                        disabled={running}
+                      >
+                        DELETE
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <p className="ru-warning">
+        Practice-only local history. Solves are not uploaded or ranked.
+      </p>
+    </section>
+  </div>
+)
+  
 
 
 return (
