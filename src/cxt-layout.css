@@ -564,3 +564,54 @@
     transition: none !important;
   }
 }
+/* =========================================
+   CXT TOP ALIGNMENT FIX
+========================================= */
+
+.cxt-screen {
+  --cxt-top-position: 3%;
+  --cxt-stats-height: clamp(105px, 17vh, 155px);
+}
+
+.cxt-top-row {
+  top: var(--cxt-top-position) !important;
+  align-items: start !important;
+}
+
+/* Cube and scramble start at same height */
+.cxt-cube-preview {
+  align-self: start !important;
+  margin-top: 0 !important;
+}
+
+.cxt-scramble {
+  align-self: start !important;
+  margin-top: 0 !important;
+}
+
+/* Mo3 / Ao stats aligned with cube and scramble */
+.cxt-stats-box {
+  align-self: start !important;
+  height: var(--cxt-stats-height) !important;
+  margin-top: 0 !important;
+}
+
+/* Deviation gets its own separate space below stats */
+.cxt-deviation-box {
+  top: calc(
+    var(--cxt-top-position) +
+    var(--cxt-stats-height) +
+    12px
+  ) !important;
+  right: 4% !important;
+  margin-top: 0 !important;
+  z-index: 3;
+}
+
+/* Landscape adjustment */
+@media (orientation: landscape) {
+  .cxt-screen {
+    --cxt-top-position: 5%;
+    --cxt-stats-height: 100px;
+  }
+}
