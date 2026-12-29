@@ -30,12 +30,25 @@ import {
   AlertTriangle,
 } from 'lucide-react'
 
+// CSS
+import './style.css'
+import './Navigation.css'
+import './Home.css'
+import './Method.css'
+import './Cxt.css'
+import './OtherPages.css'
+import './Setting.css'
+
+// Layout
 import CxtLayout from './CxtLayout'
 
+// Timer engine
 import { createTimerSession, getElapsedMs } from './rutimer/rutimer_engine'
 import { ScrambleQueue } from './rutimer/rutimer_queue'
 import { generateScramble } from './rutimer/rutimer_scramble'
 import { saveSolves, loadSolves } from './rutimer/rutimer_storage'
+
+// Timer statistics
 import {
   getBest,
   getAverage,
@@ -51,6 +64,29 @@ import {
   getMean,
 } from './rutimer/rutimer_stats'
 
+// CFOP
+import Cross from './method/cfop/Cross'
+import F2L from './method/cfop/F2L'
+import OLL from './method/cfop/OLL'
+import PLL from './method/cfop/PLL'
+
+// Roux
+import FirstBlock from './method/roux/FirstBlock'
+import SecondBlock from './method/roux/SecondBlock'
+import CMLL from './method/roux/CMLL'
+import LSE from './method/roux/LSE'
+
+// ZB / ZBLL
+import ZBCross from './method/zb/Cross'
+import ZBF2L from './method/zb/F2L'
+import ZBLL from './method/zb/zbll/ZBLL'
+import U from './method/zb/zbll/u'
+import T from './method/zb/zbll/t'
+import H from './method/zb/zbll/h'
+import L from './method/zb/zbll/l'
+import Pi from './method/zb/zbll/pi'
+import Sune from './method/zb/zbll/sune'
+import Antisune from './method/zb/zbll/antisune'
 
 
 type Page =
