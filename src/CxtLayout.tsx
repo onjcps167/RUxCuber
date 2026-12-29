@@ -8,6 +8,7 @@ type CxtLayoutProps = {
   mode: CxtMode
   scramble?: string
   timerText?: string
+  timerReady?: boolean
   roomCode?: string
   leftPlayer?: {
     name: string
@@ -47,6 +48,7 @@ function PlayerCard({
       <div className="cxt-player-avatar">
         {image ? <img src={image} alt="" /> : 'IMAGE'}
       </div>
+
       <div className="cxt-player-info">
         <strong>{name}</strong>
         <span>Rank : <b>{rank}</b></span>
@@ -59,6 +61,7 @@ export default function CxtLayout({
   mode,
   scramble = 'Preparing scramble...',
   timerText = '0.00',
+  timerReady = false,
   roomCode,
   leftPlayer = { name: 'Player 1', rank: 'Unrated' },
   rightPlayer = { name: 'Player 2', rank: 'Unrated' },
@@ -69,13 +72,14 @@ export default function CxtLayout({
 }: CxtLayoutProps) {
   const showPlayers = mode === 'tournament' || mode === 'duel'
   const showRoom = mode === 'tournament'
+
   const activePointer = useRef<number | null>(null)
 
   const isBlockedArea = (target: EventTarget | null) => {
     if (!(target instanceof Element)) return true
 
     return !!target.closest(
-      '.cxt-top-row, .cxt-side-nav, .cxt-deviation-box, .cxt-versus-row, .cxt-room-plate, button'
+      '.cxt-top-row, .cxt-side-nav, .cxt-deviation-box, .cxt-versus-row, .cxt-room-plate, .cxt-controls, button'
     )
   }
 
@@ -130,9 +134,15 @@ export default function CxtLayout({
       </div>
 
       <div className="cxt-side-nav">
-        <button onClick={() => onNavigate?.('Home')} aria-label="Home">⌂</button>
-        <button onClick={() => onNavigate?.('Cube')} aria-label="Cube">▣</button>
-        <button onClick={() => onNavigate?.('Setting')} aria-label="Setting">⚙</button>
+        <button onClick={() => onNavigate?.('Home')} aria-label="Home">
+          ⌂
+        </button>
+        <button onClick={() => onNavigate?.('Cube')} aria-label="Cube">
+          ▣
+        </button>
+        <button onClick={() => onNavigate?.('Setting')} aria-label="Setting">
+          ⚙
+        </button>
       </div>
 
       <div className="cxt-deviation-box">
@@ -143,7 +153,11 @@ export default function CxtLayout({
       </div>
 
       <section className="cxt-timer-panel">
-        <div className="cxt-timer-value">{timerText}</div>
+        <div
+          className={`cxt-timer-value${timerReady ? ' timer-ready' : ''}`}
+        >
+          {timerText}
+        </div>
       </section>
 
       {showPlayers && (
