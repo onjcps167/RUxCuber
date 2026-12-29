@@ -1,7 +1,7 @@
 
 /* =========================================
    RUxCuber CXT — COMPACT FLOATING GOLD UI
-   Full CSS Replacement
+   COMPLETE CSS REPLACEMENT
 ========================================= */
 
 * {
@@ -54,9 +54,7 @@
     linear-gradient(25deg, transparent 72%, #e8a72d33 72.2%, transparent 72.8%);
 }
 
-/* =========================================
-   GOLD DISPLAY PANELS
-========================================= */
+/* GOLD DISPLAY PANELS */
 
 .cxt-cube-preview,
 .cxt-scramble,
@@ -72,9 +70,7 @@
     inset 0 0 0 4px #765019;
 }
 
-/* =========================================
-   TOP ROW — CUBE / SCRAMBLE / MO3
-========================================= */
+/* TOP ROW */
 
 .cxt-top-row {
   position: absolute;
@@ -138,10 +134,7 @@
   text-align: center;
 }
 
-/* =========================================
-   FLOATING SIDE NAVIGATION
-   NO BUTTON BOXES
-========================================= */
+/* SIDE NAVIGATION */
 
 .cxt-side-nav {
   position: absolute;
@@ -166,28 +159,22 @@
   margin: 0;
   display: grid;
   place-items: center;
-
   color: #F5D061 !important;
   font-size: clamp(27px, 7vw, 36px) !important;
   font-weight: 900 !important;
   line-height: 1;
-
   background: transparent !important;
   border: none !important;
   outline: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-
   text-shadow:
     0 0 4px #F5D061,
     0 0 10px #D4AF37aa;
-
   cursor: pointer;
 }
 
-/* =========================================
-   DEVIATION — SEPARATE BOX BELOW MO3
-========================================= */
+/* DEVIATION */
 
 .cxt-deviation-box {
   position: absolute;
@@ -206,9 +193,7 @@
   font-size: clamp(9px, 2.3vw, 14px);
 }
 
-/* =========================================
-   FLOATING TIMER
-========================================= */
+/* TIMER */
 
 .cxt-timer-panel {
   position: absolute;
@@ -223,12 +208,13 @@
   transform: translateX(-50%);
   display: grid;
   place-items: center;
-
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* IDLE TIMER — GOLD */
 
 .cxt-timer-value {
   width: 100%;
@@ -246,18 +232,17 @@
     0 0 13px #d99b24;
 }
 
+/* HOLDING / READY TIMER — RED */
+
 .cxt-timer-value.timer-ready {
-  color: #39e75f;
+  color: #ff3030 !important;
   text-shadow:
-    0 0 8px #39e75f,
-    0 0 18px #39e75f,
-    0 0 30px #168d32;
+    0 0 8px #ff3030,
+    0 0 18px #ff3030,
+    0 0 30px #a00000;
 }
 
-/* =========================================
-   FOUR COMPACT FLOATING ACTIONS
-   X / RETRY / +2 / DNF
-========================================= */
+/* CONTROL BUTTONS */
 
 .cxt-controls {
   position: absolute;
@@ -281,16 +266,13 @@
   left: 50%;
   width: min(60%, 310px);
   transform: translateX(-50%);
-
   display: grid !important;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
   justify-items: center;
   gap: 2px;
-
   padding: 0 !important;
   margin: 0 !important;
-
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -301,31 +283,25 @@
 .cxt-control-actions .cxt-gold-button {
   appearance: none;
   -webkit-appearance: none;
-
   width: 100% !important;
   min-width: 0 !important;
   height: 48px !important;
   padding: 0 !important;
   margin: 0 !important;
-
   display: grid !important;
   place-items: center;
-
   color: #F5D061 !important;
   font-size: clamp(17px, 4vw, 22px) !important;
   font-weight: 900 !important;
   line-height: 1;
-
   background: transparent !important;
   border: none !important;
   outline: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-
   text-shadow:
     0 0 4px #F5D061,
     0 0 10px #D4AF37aa;
-
   cursor: pointer;
 }
 
@@ -344,9 +320,7 @@
   transform: scale(0.92);
 }
 
-/* =========================================
-   VS PLAYERS
-========================================= */
+/* VS PLAYERS */
 
 .cxt-versus-row {
   position: absolute;
@@ -412,9 +386,7 @@
   text-shadow: 2px 3px 3px #8d641d;
 }
 
-/* =========================================
-   ROOM PLATE
-========================================= */
+/* ROOM PLATE */
 
 .cxt-room-plate {
   position: absolute;
@@ -439,17 +411,13 @@
   color: #ffd34f;
 }
 
-/* =========================================
-   HIDE OLD HISTORY
-========================================= */
+/* HIDE OLD HISTORY */
 
 .cxt-history {
   display: none !important;
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
+/* SMALL MOBILE */
 
 @media (max-width: 380px) {
   .cxt-screen {
@@ -510,9 +478,7 @@
   }
 }
 
-/* =========================================
-   LANDSCAPE
-========================================= */
+/* LANDSCAPE */
 
 @media (orientation: landscape) {
   .cxt-screen {
@@ -562,9 +528,7 @@
   }
 }
 
-/* =========================================
-   ACCESSIBILITY
-========================================= */
+/* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {
   .cxt-screen,
