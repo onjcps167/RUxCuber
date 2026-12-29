@@ -649,7 +649,7 @@ function TimerPage() {
 
   </div>
 </div>
-}
+      
 
 function VSPage() {
   return <div className="ru-page">
