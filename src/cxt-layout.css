@@ -546,3 +546,49 @@
     transition: none !important;
   }
 }
+.cxt-controls,
+.cxt-control-actions {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.cxt-control-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+.cxt-gold-button {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  color: #F5D061 !important;
+  background: linear-gradient(145deg, #242018, #080808) !important;
+  border: 2px solid #D4AF37 !important;
+  box-shadow:
+    inset 0 0 0 2px #aaa17d,
+    0 0 12px rgba(212, 175, 55, 0.35) !important;
+  font-size: 20px;
+  font-weight: 900;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+}
+
+.cxt-retry-button {
+  font-size: 38px;
+  line-height: 1;
+  color: #F5D061 !important;
+}
+
+.cxt-gold-button:disabled {
+  opacity: 0.45;
+}
+
+.cxt-gold-button:active {
+  transform: scale(0.94);
+  box-shadow: 0 0 18px rgba(245, 208, 97, 0.65) !important;
+}
