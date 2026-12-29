@@ -1,7 +1,7 @@
 
 /* =========================================
    RUxCuber CXT — COMPACT FLOATING GOLD UI
-   COMPLETE CSS REPLACEMENT
+   COMPLETE REVISED CSS REPLACEMENT
 ========================================= */
 
 * {
@@ -232,14 +232,24 @@
     0 0 13px #d99b24;
 }
 
-/* HOLDING / READY TIMER — RED */
+/* HOLDING — RED */
 
-.cxt-timer-value.timer-ready {
+.cxt-timer-value.timer-holding {
   color: #ff3030 !important;
   text-shadow:
     0 0 8px #ff3030,
     0 0 18px #ff3030,
     0 0 30px #a00000;
+}
+
+/* READY AFTER 1 SECOND — GREEN */
+
+.cxt-timer-value.timer-ready {
+  color: #39e75f !important;
+  text-shadow:
+    0 0 8px #39e75f,
+    0 0 18px #39e75f,
+    0 0 30px #087a24;
 }
 
 /* CONTROL BUTTONS */
