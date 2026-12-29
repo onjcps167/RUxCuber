@@ -650,178 +650,131 @@ function TimerPage() {
     )
   }
 
-  return (
-    <div className="ru-page">
+
+return (
+  <div className="cxt-page-wrapper">
+    <CxtLayout
+      mode="solo"
+      scramble={scramble}
+      timerText={formatTime(elapsed)}
+    />
+
+    <div className="cxt-controls">
+      <button
+        className="cxt-hold-button"
+        onPointerDown={e => {
+          e.preventDefault()
+          e.currentTarget.setPointerCapture(e.pointerId)
+          holdStart()
+        }}
+        onPointerUp={e => {
+          e.preventDefault()
+          holdEnd()
+        }}
+        onPointerLeave={() => {
+          if (!runningRef.current) cancelHold()
+        }}
+        onPointerCancel={() => {
+          if (!runningRef.current) cancelHold()
+        }}
+        onContextMenu={e => e.preventDefault()}
+        style={{ touchAction: 'none' }}
+      >
+        <Clock3 size={22} />
+        {armed ? 'RELEASE TO START' : 'HOLD TO ARM'}
+      </button>
+
+      <div className="cxt-control-actions">
+        <button onClick={() => void nextScramble()} disabled={running}>
+          NEW SCRAMBLE
+        </button>
+        <button onClick={() => addPenalty('+2')} disabled={!solves.length}>
+          +2
+        </button>
+        <button onClick={() => addPenalty('DNF')} disabled={!solves.length}>
+          DNF
+        </button>
+        <button onClick={() => setElapsed(0)}>
+          RESET
+        </button>
+      </div>
+    </div>
+
+    <section className="ru-panel cxt-history">
       <div className="ru-heading">
-        <div>
-          <div className="eyebrow"><Timer size={14} /> RU / CXT</div>
-          <h1>Solo Timer</h1>
-          <p className="ru-muted">Hold to arm · Release to start · Tap to stop</p>
-        </div>
-        <span className="rank-pill">PRACTICE MODE</span>
+        <strong><Clock3 size={16} /> Solve History</strong>
+        <span className="ru-muted">{getSolveCount(solves)} solves</span>
       </div>
 
-      <section className="ru-panel">
-        <div className="ru-muted" style={{ textAlign: 'center' }}>
-          3×3 RANDOM-STATE SCRAMBLE
-        </div>
+      <div className="ru-actions">
+        <span className="ru-muted">
+          Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}
+        </span>
+        <span className="ru-muted">
+          Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}
+        </span>
+        <span className="ru-muted">
+          DNF: {getDNFCount(solves)}
+        </span>
+      </div>
 
-        <div className="ru-scramble">{scramble}</div>
-
-        <div className="ru-actions">
-          <button
-            className="ru-btn secondary"
-            onClick={() => void nextScramble()}
-            disabled={running}
-          >
-            <RefreshCw size={15} /> NEW SCRAMBLE
-          </button>
-        </div>
-      </section>
-
-      <section className="ru-panel" style={{ textAlign: 'center' }}>
-        <div className="ru-muted">SOLVE TIME</div>
-
-        <div className={armed ? 'ru-timer ready' : 'ru-timer'}>
-          {formatTime(elapsed)}
-        </div>
-
-        <button
-          className="ru-hold"
-          onPointerDown={e => {
-            e.preventDefault()
-            e.currentTarget.setPointerCapture(e.pointerId)
-            holdStart()
-          }}
-          onPointerUp={e => {
-            e.preventDefault()
-            holdEnd()
-          }}
-          onPointerLeave={() => {
-            if (!runningRef.current) cancelHold()
-          }}
-          onPointerCancel={() => {
-            if (!runningRef.current) cancelHold()
-          }}
-          onContextMenu={e => e.preventDefault()}
-          style={{ touchAction: 'none' }}
-        >
-          <Clock3 size={23} />
-          {armed ? 'RELEASE TO START' : 'HOLD TO ARM'}
-        </button>
-
-        <div className="ru-actions">
-          <button
-            className="ru-btn secondary"
-            onClick={() => addPenalty('+2')}
-            disabled={!solves.length}
-          >
-            +2 PENALTY
-          </button>
-
-          <button
-            className="ru-btn secondary"
-            onClick={() => addPenalty('DNF')}
-            disabled={!solves.length}
-          >
-            DNF
-          </button>
-
-          <button
-            className="ru-btn secondary"
-            onClick={() => setElapsed(0)}
-          >
-            <RotateCcw size={14} /> RESET DISPLAY
-          </button>
-        </div>
-      </section>
-
-      <section className="ru-panel">
-        <div className="ru-heading">
-          <strong><Clock3 size={16} /> Solve History</strong>
-          <span className="ru-muted">{getSolveCount(solves)} solves</span>
-        </div>
-
-        <div className="ru-actions">
-          <span className="ru-muted">
-            Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}
-          </span>
-          <span className="ru-muted">
-            Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}
-          </span>
-          <span className="ru-muted">
-            DNF: {getDNFCount(solves)}
-          </span>
-        </div>
-
-        {solves.length === 0 ? (
-          <p className="ru-muted">
-            No solves yet. Complete your first practice solve.
-          </p>
-        ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table className="ru-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Time</th>
-                  <th>Penalty</th>
-                  <th>Scramble</th>
-                  <th>Actions</th>
+      {solves.length === 0 ? (
+        <p className="ru-muted">No solves yet.</p>
+      ) : (
+        <div style={{ overflowX: 'auto' }}>
+          <table className="ru-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Penalty</th>
+                <th>Scramble</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {solves.map((s, i) => (
+                <tr key={s.id}>
+                  <td>{solves.length - i}</td>
+                  <td>
+                    {s.penalty === 'DNF'
+                      ? 'DNF'
+                      : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
+                  </td>
+                  <td>{s.penalty || '—'}</td>
+                  <td>{s.scramble}</td>
+                  <td>
+                    <div className="ru-actions">
+                      <button
+                        className="ru-btn secondary"
+                        onClick={() => retrySolve(s)}
+                        disabled={running}
+                      >
+                        RETRY
+                      </button>
+                      <button
+                        className="ru-btn secondary"
+                        onClick={() => deleteSolve(s.id)}
+                        disabled={running}
+                      >
+                        DELETE
+                      </button>
+                    </div>
+                  </td>
                 </tr>
-              </thead>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
 
-              <tbody>
-                {solves.map((s, i) => (
-                  <tr key={s.id}>
-                    <td>{solves.length - i}</td>
-                    <td>
-                      {s.penalty === 'DNF'
-                        ? 'DNF'
-                        : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
-                    </td>
-                    <td>{s.penalty || '—'}</td>
-                    <td style={{
-                      maxWidth: 190,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap'
-                    }}>
-                      {s.scramble}
-                    </td>
-                    <td>
-                      <div className="ru-actions">
-                        <button
-                          className="ru-btn secondary"
-                          onClick={() => retrySolve(s)}
-                          disabled={running}
-                        >
-                          RETRY
-                        </button>
-                        <button
-                          className="ru-btn secondary"
-                          onClick={() => deleteSolve(s.id)}
-                          disabled={running}
-                        >
-                          DELETE
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+      <p className="ru-warning">
+        Practice-only local history. Solves are not uploaded or ranked.
+      </p>
+    </section>
+  </div>
+)
 
-        <p className="ru-warning">
-          Practice-only local history. Solves are not uploaded, ranked, or used
-          in matches. Bluetooth smart-cube support is not enabled in this version.
-        </p>
-      </section>
-    </div>
-  )
-}
 
 function VSPage() {
   return <div className="ru-page">
