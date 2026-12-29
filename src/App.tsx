@@ -622,9 +622,7 @@ function TimerPage() {
 
       <div className="cxt-controls">
         <div className="cxt-control-actions">
-          <button onClick={retryCurrent} disabled={running}>
-            🔃 RETRY
-          </button>
+          <button onClick={retryCurrent} disabled={running}>🔃</button>
 
           <button onClick={() => addPenalty('+2')} disabled={!solves.length || running}>
             +2
