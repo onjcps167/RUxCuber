@@ -715,16 +715,19 @@ return (
       </div>
 
       <div className="ru-actions">
-        <span className="ru-muted">
-          Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}
-        </span>
-        <span className="ru-muted">
-          Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}
-        </span>
-        <span className="ru-muted">
-          DNF: {getDNFCount(solves)}
-        </span>
-      </div>
+  <span>Count: {getSolveCount(solves)}</span>
+  <span>Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}</span>
+  <span>Mean: {getMean(solves) === null ? '—' : formatTime(getMean(solves)!)}</span>
+  <span>Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}</span>
+  <span>Mo3: {getMo3(solves) === null ? '—' : formatTime(getMo3(solves)!)}</span>
+  <span>Ao5: {getAo5(solves) === null ? '—' : formatTime(getAo5(solves)!)}</span>
+  <span>Ao12: {getAo12(solves) === null ? '—' : formatTime(getAo12(solves)!)}</span>
+  <span>Ao50: {getAo50(solves) === null ? '—' : formatTime(getAo50(solves)!)}</span>
+  <span>Ao100: {getAo100(solves) === null ? '—' : formatTime(getAo100(solves)!)}</span>
+  <span>Ao1000: {getAo1000(solves) === null ? '—' : formatTime(getAo1000(solves)!)}</span>
+  <span>Deviation: {getDeviation(solves) === null ? '—' : formatTime(getDeviation(solves)!)}</span>
+  <span>DNF: {getDNFCount(solves)}</span>
+</div>
 
       {solves.length === 0 ? (
         <p className="ru-muted">No solves yet.</p>
