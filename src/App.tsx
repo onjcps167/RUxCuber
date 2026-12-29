@@ -210,15 +210,15 @@ export default function App() {
       </main>
 
       <footer>
-        <span>RUxCuber (RU) is an independent speedcubing platform by Oniru Petniehnic. Real people. Real solves.</span>
-        <div>
-          <button onClick={() => setLite(!lite)} className="lite-toggle">
-            <span className={lite ? 'switch on' : 'switch'} />
-            {lite ? 'Lite animation ON' : 'Lite animation OFF'}
-          </button>
-          <span>© {new Date().getFullYear()} RUxCuber</span>
-        </div>
-      </footer>
+  <span>RUxCuber (RU) is an independent speedcubing platform by Oniru Petniehnic. Real people. Real solves.</span>
+  <div>
+    <button onClick={() => setLite(!lite)} className="lite-toggle">
+      <span className={lite ? 'switch on' : 'switch'} />
+      {lite ? 'Lite animation ON' : 'Lite animation OFF'}
+    </button>
+    <span>© {new Date().getFullYear()} RUxCuber</span>
+  </div>
+</footer>
       {notice && <div className="toast" role="status">{notice}<button onClick={() => setNotice('')}>Dismiss</button></div>}
     </div>
   )
