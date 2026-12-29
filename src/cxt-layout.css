@@ -550,3 +550,21 @@
     transition: none !important;
   }
 }
+/* REMOVE VISIBLE BUTTON TAP / FOCUS BOX */
+
+.cxt-control-actions button,
+.cxt-control-actions button:hover,
+.cxt-control-actions button:focus,
+.cxt-control-actions button:focus-visible,
+.cxt-control-actions button:active,
+.cxt-side-nav button,
+.cxt-side-nav button:hover,
+.cxt-side-nav button:focus,
+.cxt-side-nav button:focus-visible,
+.cxt-side-nav button:active {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
