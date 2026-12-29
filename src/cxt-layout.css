@@ -615,3 +615,30 @@
     --cxt-stats-height: 100px;
   }
 }
+/* FOUR FLOATING GOLD ACTIONS */
+.cxt-control-actions {
+  left: 10% !important;
+  width: 80% !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  gap: 8px !important;
+}
+
+.cxt-control-actions button {
+  width: 100% !important;
+  min-width: 0 !important;
+  font-weight: 900 !important;
+  color: #F5D061 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: 0 0 8px #D4AF37aa;
+}
+
+@media (max-width: 380px) {
+  .cxt-control-actions {
+    left: 7% !important;
+    width: 86% !important;
+    gap: 5px !important;
+  }
+}
