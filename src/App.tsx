@@ -41,6 +41,14 @@ import {
   getAverage,
   getSolveCount,
   getDNFCount,
+  getMo3,
+  getAo5,
+  getAo12,
+  getAo50,
+  getAo100,
+  getAo1000,
+  getDeviation,
+  getMean,
 } from './rutimer/rutimer_stats'
 
 
