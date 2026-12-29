@@ -428,8 +428,6 @@ function TimerPage() {
   const [elapsed, setElapsed] = useState(0)
   const [solves, setSolves] = useState<Solve[]>(() => loadSolves())
 
-  const [scrambleReady, setScrambleReady] = useState(false)
-
   const queueRef = useRef(new ScrambleQueue())
   const sessionRef = useRef<ReturnType<typeof createTimerSession> | null>(null)
   const holdRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -438,23 +436,16 @@ function TimerPage() {
   const scrambleRef = useRef('')
 
   const nextScramble = useCallback(async () => {
-    setScrambleReady(false)
-    setScramble('Preparing scramble…')
-
     await queueRef.current.prepare(generateScramble)
-
     const next = queueRef.current.take()
 
     if (!next) {
-      scrambleRef.current = ''
       setScramble('Scramble unavailable — timer still works')
       return
     }
 
     scrambleRef.current = next
     setScramble(next)
-    setScrambleReady(true)
-
     void queueRef.current.prepare(generateScramble)
   }, [])
 
@@ -494,11 +485,7 @@ function TimerPage() {
   const stop = () => {
     if (!runningRef.current || !sessionRef.current) return
 
-    const finalTime = getElapsedMs(
-      sessionRef.current,
-      performance.now()
-    )
-
+    const finalTime = getElapsedMs(sessionRef.current, performance.now())
     const completedScramble = scrambleRef.current
 
     setElapsed(finalTime)
@@ -511,9 +498,9 @@ function TimerPage() {
         id: Date.now(),
         time: finalTime,
         penalty: null,
-        scramble: completedScramble
+        scramble: completedScramble,
       },
-      ...old
+      ...old,
     ])
 
     void nextScramble()
@@ -523,9 +510,10 @@ function TimerPage() {
     if (runningRef.current || holdRef.current) return
 
     holdRef.current = setTimeout(() => {
+      holdRef.current = null
       armedRef.current = true
       setArmed(true)
-    }, 500)
+    }, 1000)
   }
 
   const holdEnd = () => {
@@ -539,6 +527,9 @@ function TimerPage() {
     } else if (armedRef.current) {
       start()
     }
+
+    armedRef.current = false
+    setArmed(false)
   }
 
   const cancelHold = () => {
@@ -551,24 +542,36 @@ function TimerPage() {
     setArmed(false)
   }
 
-  const retrySolve = (solve: Solve) => {
+  const retryCurrent = () => {
     if (runningRef.current) return
 
     cancelHold()
-    scrambleRef.current = solve.scramble
-    setScramble(solve.scramble)
-    setScrambleReady(true)
+
+    const previousScramble = solves[0]?.scramble || scrambleRef.current
+    if (!previousScramble) return
+
+    scrambleRef.current = previousScramble
+    setScramble(previousScramble)
     setElapsed(0)
   }
 
-  const deleteSolve = (id: number) => {
-    if (runningRef.current) return
+  const addPenalty = (penalty: '+2' | 'DNF') => {
+    if (runningRef.current || solves.length === 0) return
 
-    if (!window.confirm('Delete this solve record? This cannot be undone.')) {
-      return
-    }
+    setSolves(old =>
+      old.map((solve, index) =>
+        index === 0 ? { ...solve, penalty } : solve
+      )
+    )
+  }
 
-    setSolves(old => old.filter(s => s.id !== id))
+  const formatTime = (ms: number) => {
+    const total = Math.max(0, ms)
+    const seconds = Math.floor(total / 1000)
+    const centiseconds = Math.floor((total % 1000) / 10)
+    const minutes = Math.floor(seconds / 60)
+
+    return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
   }
 
   useEffect(() => {
@@ -605,268 +608,35 @@ function TimerPage() {
     }
   }, [])
 
-  const addPenalty = (p: '+2' | 'DNF') => {
-    setSolves(old =>
-      old.map((s, i) => i === 0 ? { ...s, penalty: p } : s)
-    )
-  }
+  return (
+    <div className="cxt-page-wrapper">
+      <CxtLayout
+        mode="solo"
+        scramble={scramble}
+        timerText={formatTime(elapsed)}
+        timerReady={armed}
+        onTouchStart={holdStart}
+        onTouchEnd={holdEnd}
+        onTouchCancel={cancelHold}
+      />
 
-  const formatTime = (ms: number) => {
-    const total = Math.max(0, ms)
-    const seconds = Math.floor(total / 1000)
-    const centiseconds = Math.floor((total % 1000) / 10)
-    const minutes = Math.floor(seconds / 60)
+      <div className="cxt-controls">
+        <div className="cxt-control-actions">
+          <button onClick={retryCurrent} disabled={running}>
+            🔃 RETRY
+          </button>
 
-    return `${minutes ? `${minutes}:` : ''}${String(seconds % 60).padStart(minutes ? 2 : 1, '0')}.${String(centiseconds).padStart(2, '0')}`
-  }
+          <button onClick={() => addPenalty('+2')} disabled={!solves.length || running}>
+            +2
+          </button>
 
-
-return (
-  <div className="cxt-page-wrapper">
-    <CxtLayout
-      mode="solo"
-      scramble={scramble}
-      timerText={formatTime(elapsed)}
-      onTouchStart={holdStart}
-      onTouchEnd={holdEnd}
-      onTouchCancel={() => {
-        if (runningRef.current) {
-          stop()
-        } else {
-          cancelHold()
-        }
-      }}
-    />
-
-    <div className="cxt-controls">
-      <div className="cxt-control-actions">
-        <button onClick={() => void nextScramble()} disabled={running}>
-          NEW SCRAMBLE
-        </button>
-
-        <button onClick={() => addPenalty('+2')} disabled={!solves.length}>
-          +2
-        </button>
-
-        <button onClick={() => addPenalty('DNF')} disabled={!solves.length}>
-          DNF
-        </button>
-
-        <button onClick={() => setElapsed(0)}>
-          RESET
-        </button>
+          <button onClick={() => addPenalty('DNF')} disabled={!solves.length || running}>
+            DNF
+          </button>
+        </div>
       </div>
     </div>
-
-    <section className="ru-panel cxt-history">
-      <div className="ru-heading">
-        <strong><Clock3 size={16} /> Solve History</strong>
-        <span className="ru-muted">{getSolveCount(solves)} solves</span>
-      </div>
-
-      <div className="ru-actions">
-        <span>Count: {getSolveCount(solves)}</span>
-        <span>Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}</span>
-        <span>Mean: {getMean(solves) === null ? '—' : formatTime(getMean(solves)!)}</span>
-        <span>Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}</span>
-        <span>Mo3: {getMo3(solves) === null ? '—' : formatTime(getMo3(solves)!)}</span>
-        <span>Ao5: {getAo5(solves) === null ? '—' : formatTime(getAo5(solves)!)}</span>
-        <span>Ao12: {getAo12(solves) === null ? '—' : formatTime(getAo12(solves)!)}</span>
-        <span>Ao50: {getAo50(solves) === null ? '—' : formatTime(getAo50(solves)!)}</span>
-        <span>Ao100: {getAo100(solves) === null ? '—' : formatTime(getAo100(solves)!)}</span>
-        <span>Ao1000: {getAo1000(solves) === null ? '—' : formatTime(getAo1000(solves)!)}</span>
-        <span>Deviation: {getDeviation(solves) === null ? '—' : formatTime(getDeviation(solves)!)}</span>
-        <span>DNF: {getDNFCount(solves)}</span>
-      </div>
-
-      {solves.length === 0 ? (
-        <p className="ru-muted">No solves yet.</p>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className="ru-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Time</th>
-                <th>Penalty</th>
-                <th>Scramble</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {solves.map((s, i) => (
-                <tr key={s.id}>
-                  <td>{solves.length - i}</td>
-                  <td>
-                    {s.penalty === 'DNF'
-                      ? 'DNF'
-                      : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
-                  </td>
-                  <td>{s.penalty || '—'}</td>
-                  <td>{s.scramble}</td>
-                  <td>
-                    <div className="ru-actions">
-                      <button
-                        className="ru-btn secondary"
-                        onClick={() => retrySolve(s)}
-                        disabled={running}
-                      >
-                        RETRY
-                      </button>
-                      <button
-                        className="ru-btn secondary"
-                        onClick={() => deleteSolve(s.id)}
-                        disabled={running}
-                      >
-                        DELETE
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p className="ru-warning">
-        Practice-only local history. Solves are not uploaded or ranked.
-      </p>
-    </section>
-  </div>
-)
-  
-
-
-return (
-  <div className="cxt-page-wrapper">
-    <CxtLayout
-      mode="solo"
-      scramble={scramble}
-      timerText={formatTime(elapsed)}
-      onTouchStart={holdStart}
-      onTouchEnd={holdEnd}
-      onTouchCancel={cancelHold}
-    />
-
-    <div className="cxt-controls">
-      <button
-        className="cxt-hold-button"
-        onPointerDown={e => {
-          e.preventDefault()
-          e.currentTarget.setPointerCapture(e.pointerId)
-          holdStart()
-        }}
-        onPointerUp={e => {
-          e.preventDefault()
-          holdEnd()
-        }}
-        onPointerLeave={() => {
-          if (!runningRef.current) cancelHold()
-        }}
-        onPointerCancel={() => {
-          if (!runningRef.current) cancelHold()
-        }}
-        onContextMenu={e => e.preventDefault()}
-        style={{ touchAction: 'none' }}
-      >
-        <Clock3 size={22} />
-        {armed ? 'RELEASE TO START' : 'HOLD TO ARM'}
-      </button>
-
-      <div className="cxt-control-actions">
-        <button onClick={() => void nextScramble()} disabled={running}>
-          NEW SCRAMBLE
-        </button>
-        <button onClick={() => addPenalty('+2')} disabled={!solves.length}>
-          +2
-        </button>
-        <button onClick={() => addPenalty('DNF')} disabled={!solves.length}>
-          DNF
-        </button>
-        <button onClick={() => setElapsed(0)}>
-          RESET
-        </button>
-      </div>
-    </div>
-
-    <section className="ru-panel cxt-history">
-      <div className="ru-heading">
-        <strong><Clock3 size={16} /> Solve History</strong>
-        <span className="ru-muted">{getSolveCount(solves)} solves</span>
-      </div>
-
-      <div className="ru-actions">
-  <span>Count: {getSolveCount(solves)}</span>
-  <span>Best: {getBest(solves) === null ? '—' : formatTime(getBest(solves)!)}</span>
-  <span>Mean: {getMean(solves) === null ? '—' : formatTime(getMean(solves)!)}</span>
-  <span>Average: {getAverage(solves) === null ? '—' : formatTime(getAverage(solves)!)}</span>
-  <span>Mo3: {getMo3(solves) === null ? '—' : formatTime(getMo3(solves)!)}</span>
-  <span>Ao5: {getAo5(solves) === null ? '—' : formatTime(getAo5(solves)!)}</span>
-  <span>Ao12: {getAo12(solves) === null ? '—' : formatTime(getAo12(solves)!)}</span>
-  <span>Ao50: {getAo50(solves) === null ? '—' : formatTime(getAo50(solves)!)}</span>
-  <span>Ao100: {getAo100(solves) === null ? '—' : formatTime(getAo100(solves)!)}</span>
-  <span>Ao1000: {getAo1000(solves) === null ? '—' : formatTime(getAo1000(solves)!)}</span>
-  <span>Deviation: {getDeviation(solves) === null ? '—' : formatTime(getDeviation(solves)!)}</span>
-  <span>DNF: {getDNFCount(solves)}</span>
-</div>
-
-      {solves.length === 0 ? (
-        <p className="ru-muted">No solves yet.</p>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table className="ru-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Time</th>
-                <th>Penalty</th>
-                <th>Scramble</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {solves.map((s, i) => (
-                <tr key={s.id}>
-                  <td>{solves.length - i}</td>
-                  <td>
-                    {s.penalty === 'DNF'
-                      ? 'DNF'
-                      : `${formatTime(s.time || 0)}${s.penalty === '+2' ? ' +2' : ''}`}
-                  </td>
-                  <td>{s.penalty || '—'}</td>
-                  <td>{s.scramble}</td>
-                  <td>
-                    <div className="ru-actions">
-                      <button
-                        className="ru-btn secondary"
-                        onClick={() => retrySolve(s)}
-                        disabled={running}
-                      >
-                        RETRY
-                      </button>
-                      <button
-                        className="ru-btn secondary"
-                        onClick={() => deleteSolve(s.id)}
-                        disabled={running}
-                      >
-                        DELETE
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <p className="ru-warning">
-        Practice-only local history. Solves are not uploaded or ranked.
-      </p>
-    </section>
-  </div>
- )
+  )
 }
 
 function VSPage() {
