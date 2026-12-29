@@ -613,6 +613,16 @@ function TimerPage() {
 
       <div className="cxt-controls">
   <div className="cxt-control-actions">
+
+    <button
+      className="cxt-gold-button"
+      onClick={deleteCurrentSolve}
+      disabled={!running && solves.length === 0 && !armed}
+      aria-label="Delete or cancel current solve"
+    >
+      X
+    </button>
+
     <button
       className="cxt-gold-button cxt-retry-button"
       onClick={retryCurrent}
@@ -636,10 +646,9 @@ function TimerPage() {
     >
       DNF
     </button>
+
   </div>
 </div>
-</div>
-)
 }
 
 function VSPage() {
