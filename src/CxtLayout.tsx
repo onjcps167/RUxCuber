@@ -8,6 +8,7 @@ type CxtLayoutProps = {
   mode: CxtMode
   scramble?: string
   timerText?: string
+  timerHolding?: boolean
   timerReady?: boolean
   roomCode?: string
   leftPlayer?: {
@@ -61,6 +62,7 @@ export default function CxtLayout({
   mode,
   scramble = 'Preparing scramble...',
   timerText = '0.00',
+  timerHolding = false,
   timerReady = false,
   roomCode,
   leftPlayer = { name: 'Player 1', rank: 'Unrated' },
@@ -83,6 +85,12 @@ export default function CxtLayout({
     )
   }
 
+  const timerStateClass = timerReady
+    ? ' timer-ready'
+    : timerHolding
+      ? ' timer-holding'
+      : ''
+
   return (
     <main
       className="cxt-screen"
@@ -91,8 +99,10 @@ export default function CxtLayout({
         if (e.button !== 0) return
 
         e.preventDefault()
+
         activePointer.current = e.pointerId
         e.currentTarget.setPointerCapture(e.pointerId)
+
         onTouchStart?.()
       }}
       onPointerUp={e => {
@@ -153,9 +163,7 @@ export default function CxtLayout({
       </div>
 
       <section className="cxt-timer-panel">
-        <div
-          className={`cxt-timer-value${timerReady ? ' timer-ready' : ''}`}
-        >
+        <div className={`cxt-timer-value${timerStateClass}`}>
           {timerText}
         </div>
       </section>
