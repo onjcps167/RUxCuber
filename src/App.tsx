@@ -744,6 +744,9 @@ return (
       mode="solo"
       scramble={scramble}
       timerText={formatTime(elapsed)}
+      onTouchStart={holdStart}
+      onTouchEnd={holdEnd}
+      onTouchCancel={cancelHold}
     />
 
     <div className="cxt-controls">
