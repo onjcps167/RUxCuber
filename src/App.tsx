@@ -612,20 +612,34 @@ function TimerPage() {
       />
 
       <div className="cxt-controls">
-        <div className="cxt-control-actions">
-          <button onClick={retryCurrent} disabled={running}>🔃</button>
+  <div className="cxt-control-actions">
+    <button
+      className="cxt-gold-button cxt-retry-button"
+      onClick={retryCurrent}
+      disabled={running}
+    >
+      ↻
+    </button>
 
-          <button onClick={() => addPenalty('+2')} disabled={!solves.length || running}>
-            +2
-          </button>
+    <button
+      className="cxt-gold-button"
+      onClick={() => addPenalty('+2')}
+      disabled={!solves.length || running}
+    >
+      +2
+    </button>
 
-          <button onClick={() => addPenalty('DNF')} disabled={!solves.length || running}>
-            DNF
-          </button>
-        </div>
-      </div>
-    </div>
-  )
+    <button
+      className="cxt-gold-button"
+      onClick={() => addPenalty('DNF')}
+      disabled={!solves.length || running}
+    >
+      DNF
+    </button>
+  </div>
+</div>
+</div>
+)
 }
 
 function VSPage() {
