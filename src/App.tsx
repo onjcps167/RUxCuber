@@ -71,15 +71,12 @@ import OLL from './Method/CFOP/OLL'
 import PLL from './Method/CFOP/PLL'
 
 // Roux
-import FirstBlock from './Method/ROUX/FirstBlock'
-import SecondBlock from './Method/ROUX/SecondBlock'
 import CMLL from './Method/ROUX/CMLL'
 import LSE from './Method/ROUX/LSE'
 
 // ZB / ZBLL
 import ZBCross from './Method/ZB/Cross'
 import ZBF2L from './Method/ZB/F2L'
-import ZBLL from './Method/ZB/ZBLL/ZBLL'
 import U from './Method/ZB/ZBLL/U'
 import T from './Method/ZB/ZBLL/T'
 import H from './Method/ZB/ZBLL/H'
