@@ -68,7 +68,7 @@ import {
 import Cross from './Method/CFOP/Cross'
 import F2L from './Method/CFOP/F2L'
 import OLL from './Method/CFOP/OLL'
-import PLL from './METHOD/CFOP/PLL'
+import PLL from './Method/CFOP/PLL'
 
 // Roux
 import FirstBlock from './Method/ROUX/FirstBlock'
