@@ -65,28 +65,28 @@ import {
 } from './rutimer/rutimer_stats'
 
 // CFOP
-import Cross from './METHOD/CFOP/Cross'
-import F2L from './METHOD/CFOP/F2L'
-import OLL from './METHOD/CFOP/OLL'
+import Cross from './Method/CFOP/Cross'
+import F2L from './Method/CFOP/F2L'
+import OLL from './Method/CFOP/OLL'
 import PLL from './METHOD/CFOP/PLL'
 
 // Roux
-import FirstBlock from './METHOD/ROUX/FirstBlock'
-import SecondBlock from './METHOD/ROUX/SecondBlock'
-import CMLL from './METHOD/ROUX/CMLL'
-import LSE from './METHOD/ROUX/LSE'
+import FirstBlock from './Method/ROUX/FirstBlock'
+import SecondBlock from './Method/ROUX/SecondBlock'
+import CMLL from './Method/ROUX/CMLL'
+import LSE from './Method/ROUX/LSE'
 
 // ZB / ZBLL
-import ZBCross from './METHOD/ZB/Cross'
-import ZBF2L from './METHOD/ZB/F2L'
-import ZBLL from './METHOD/ZB/ZBLL/ZBLL'
-import U from './METHOD/ZB/ZBLL/u'
-import T from './METHOD/ZB/ZBLL/t'
-import H from './METHOD/ZB/ZBLL/h'
-import L from './METHOD/ZB/ZBLL/l'
-import Pi from './METHOD/ZB/ZBLL/pi'
-import Sune from './METHOD/ZB/ZBLL/sune'
-import Antisune from './METHOD/ZB/ZBLL/antisune'
+import ZBCross from './Method/ZB/Cross'
+import ZBF2L from './Method/ZB/F2L'
+import ZBLL from './Method/ZB/ZBLL/ZBLL'
+import U from './Method/ZB/ZBLL/U'
+import T from './Method/ZB/ZBLL/T'
+import H from './Method/ZB/ZBLL/H'
+import L from './Method/ZB/ZBLL/L'
+import Pi from './Method/ZB/ZBLL/Pi'
+import Sune from './Method/ZB/ZBLL/Sune'
+import Antisune from './Method/ZB/ZBLL/Antisune'
 
 
 type Page =
